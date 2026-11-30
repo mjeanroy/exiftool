@@ -106,7 +106,7 @@
 		<mockito.version>4.11.0</mockito.version>
 		<commons-exec.version>1.6.0</commons-exec.version>
 		<equalsverifier.version>3.19.4</equalsverifier.version>
-		<awaitility.version>4.3.0</awaitility.version>
+		<awaitility.version>4.4.0</awaitility.version>
 		<byte-buddy.version>1.18.17</byte-buddy.version>
 	</properties>
 
