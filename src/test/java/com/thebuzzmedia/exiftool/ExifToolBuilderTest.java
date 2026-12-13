@@ -156,6 +156,7 @@ public class ExifToolBuilderTest {
 		assertThat(exifTool).extracting("path").isEqualTo(path);
 		assertThat(exifTool).extracting("executor").isEqualTo(executor);
 		assertThat(exifTool).extracting("strategy").isExactlyInstanceOf(StayOpenStrategy.class);
+		assertThat(exifTool).extracting("strategy.version").isEqualTo(new Version("9.36"));
 	}
 
 	@Test
@@ -248,6 +249,13 @@ public class ExifToolBuilderTest {
 						StayOpenStrategy stayOpenStrategy = (StayOpenStrategy) value;
 						Scheduler scheduler = readPrivateField(stayOpenStrategy, "scheduler");
 						return scheduler instanceof DefaultScheduler;
+					}
+				})
+				.are(new Condition<ExecutionStrategy>() {
+					@Override
+					public boolean matches(ExecutionStrategy value) {
+						Version version = readPrivateField(value, "version");
+						return new Version("9.36").equals(version);
 					}
 				});
 	}

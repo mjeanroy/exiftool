@@ -21,6 +21,8 @@ import com.thebuzzmedia.exiftool.Constants;
 import com.thebuzzmedia.exiftool.ExecutionStrategy;
 import com.thebuzzmedia.exiftool.Scheduler;
 import com.thebuzzmedia.exiftool.Version;
+import com.thebuzzmedia.exiftool.VersionCache;
+import com.thebuzzmedia.exiftool.core.cache.VersionCacheFactory;
 import com.thebuzzmedia.exiftool.logs.Logger;
 import com.thebuzzmedia.exiftool.logs.LoggerFactory;
 import com.thebuzzmedia.exiftool.process.CommandExecutor;
@@ -29,8 +31,13 @@ import com.thebuzzmedia.exiftool.process.OutputHandler;
 import com.thebuzzmedia.exiftool.process.command.CommandBuilder;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+
+import static com.thebuzzmedia.exiftool.core.strategies.StayOpenArguments.escape;
+import static com.thebuzzmedia.exiftool.core.strategies.StayOpenArguments.isEscapingSupported;
+import static com.thebuzzmedia.exiftool.core.strategies.StayOpenArguments.needsEscaping;
+import static java.util.Objects.requireNonNull;
 
 /// Execution strategy that uses `exiftool` with the `stay_open` feature.
 ///
@@ -44,6 +51,9 @@ public class StayOpenStrategy implements ExecutionStrategy {
 	/// Minimum version of `exiftool` supporting `stay_open` feature.
 	private static final Version V8_36 = new Version("8.36");
 
+	/// Cache of `exiftool` versions, used when the version was not given to the constructor.
+	private static final VersionCache versionCache = VersionCacheFactory.newCache();
+
 	/// Scheduler: will be used to perform automatic cleanup.
 	///
 	/// If automatic cleanup is disabled, a no-op scheduler
@@ -55,18 +65,37 @@ public class StayOpenStrategy implements ExecutionStrategy {
 	/// or by the automatic cleanup task).
 	private CommandProcess process;
 
+	/// Version of the `exiftool` executable, used to check how arguments can be sent to the process.
+	///
+	/// May be `null` (with the deprecated constructor): the version is then looked up when it is needed.
+	private final Version version;
+
 	/// Create strategy.
 	/// Scheduler provided in parameter will be used to clean resources (exiftool process).
 	///
 	/// @param scheduler Scheduler used to perform automatic cleanup.
+	/// @deprecated Use [#StayOpenStrategy(Scheduler, Version)], with the version of the `exiftool`
+	/// executable: without it, the version has to be looked up again by this strategy.
+	@Deprecated
 	public StayOpenStrategy(Scheduler scheduler) {
 		this.scheduler = scheduler;
+		this.version = null;
+	}
+
+	/// Create strategy.
+	/// Scheduler provided in parameter will be used to clean resources (exiftool process).
+	///
+	/// @param scheduler Scheduler used to perform automatic cleanup.
+	/// @param version Version of the `exiftool` executable used with this strategy.
+	public StayOpenStrategy(Scheduler scheduler, Version version) {
+		this.scheduler = scheduler;
+		this.version = requireNonNull(version, "Version should not be null");
 	}
 
 	@Override
 	public void execute(CommandExecutor executor, String exifTool, List<String> arguments, OutputHandler handler) throws IOException {
 		log.debug("Using ExifTool in daemon mode (-stay_open True)...");
-		List<String> newArgs = arguments.stream().map(input -> input + Constants.BR).collect(Collectors.toList());
+		List<String> newArgs = toInputLines(executor, exifTool, arguments);
 
 		synchronized (this) {
 			// Start daemon process if it is not already started.
@@ -97,6 +126,50 @@ public class StayOpenStrategy implements ExecutionStrategy {
 				throw ex;
 			}
 		}
+	}
+
+	/// Convert arguments to the lines written to the `exiftool` process, one line per argument.
+	///
+	/// An argument that cannot be written as a plain line (see [StayOpenArguments]) is escaped,
+	/// so that it can never be read by `exiftool` as several arguments, or be ignored.
+	///
+	/// @param executor Executor, used to look up the `exiftool` version if an argument must be escaped and the version is unknown.
+	/// @param exifTool Path to the `exiftool` executable.
+	/// @param arguments Arguments.
+	/// @return The lines to write.
+	/// @throws IllegalArgumentException If an argument must be escaped but the `exiftool` version does not support it.
+	private List<String> toInputLines(CommandExecutor executor, String exifTool, List<String> arguments) {
+		List<String> lines = new ArrayList<>(arguments.size());
+		Version exifToolVersion = version;
+
+		int i = 0;
+		for (String argument : arguments) {
+			requireNonNull(argument, "Arguments must not contain null values");
+
+			String line = argument;
+			if (needsEscaping(argument)) {
+				if (exifToolVersion == null) {
+					exifToolVersion = versionCache.load(exifTool, executor);
+				}
+
+				if (!isEscapingSupported(exifToolVersion)) {
+					// Do not add the argument value to the message: it may contain sensitive data (such as a password).
+					throw new IllegalArgumentException(String.format(
+							"Argument #%d is empty, starts with a white space or '#', or contains a line break: " +
+							"it cannot be safely sent to exiftool %s in stay_open mode (exiftool >= 12.26 is required). " +
+							"Upgrade exiftool, or disable the stay_open mode.",
+							i, exifToolVersion
+					));
+				}
+
+				line = escape(argument);
+			}
+
+			lines.add(line + Constants.BR);
+			i++;
+		}
+
+		return lines;
 	}
 
 	@Override

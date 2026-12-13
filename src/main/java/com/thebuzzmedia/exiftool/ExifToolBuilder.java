@@ -349,7 +349,7 @@ public class ExifToolBuilder {
 	public ExifTool build() {
 		String path = firstNonNull(this.path, PATH);
 		CommandExecutor executor = firstNonNull(this.executor, EXECUTOR);
-		ExecutionStrategy strategy = firstNonNull(this.strategy, new StrategyFunction(stayOpen, cleanupDelay, scheduler, poolSize));
+		ExecutionStrategy strategy = firstNonNull(this.strategy, new StrategyFunction(stayOpen, cleanupDelay, scheduler, poolSize, path, executor));
 
 		// Add some debugging information
 		if (log.isDebugEnabled()) {
@@ -480,21 +480,28 @@ public class ExifToolBuilder {
 
 		private final int poolSize;
 
-		public StrategyFunction(Boolean stayOpen, Long delay, Scheduler scheduler, int poolSize) {
+		private final String path;
+
+		private final CommandExecutor executor;
+
+		public StrategyFunction(Boolean stayOpen, Long delay, Scheduler scheduler, int poolSize, String path, CommandExecutor executor) {
 			this.stayOpen = stayOpen;
 			this.delay = delay;
 			this.scheduler = scheduler;
 			this.poolSize = poolSize;
+			this.path = path;
+			this.executor = executor;
 		}
 
 		@Override
 		public ExecutionStrategy apply() {
 			// First, try the pool strategy.
 			if (poolSize > 0) {
+				Version version = ExifTool.loadVersion(path, executor);
 				List<ExecutionStrategy> strategies = new ArrayList<>(poolSize);
 				for (int i = 0; i < poolSize; i++) {
 					Scheduler scheduler = new SchedulerFunction(delay).apply();
-					StayOpenStrategy strategy = new StayOpenStrategy(scheduler);
+					StayOpenStrategy strategy = new StayOpenStrategy(scheduler, version);
 					strategies.add(strategy);
 				}
 
@@ -503,7 +510,8 @@ public class ExifToolBuilder {
 
 			// Try the stayOpen strategy.
 			if (stayOpen != null && stayOpen) {
-				return new StayOpenStrategy(firstNonNull(scheduler, new SchedulerFunction(delay)));
+				Version version = ExifTool.loadVersion(path, executor);
+				return new StayOpenStrategy(firstNonNull(scheduler, new SchedulerFunction(delay)), version);
 			}
 
 			// Simple use case: nothing has been parametrized, so

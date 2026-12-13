@@ -316,7 +316,7 @@ public class ExifTool implements AutoCloseable {
 		this.executor = requireNonNull(executor, "Executor should not be null");
 		this.path = notBlank(path, "ExifTool path should not be null");
 		this.strategy = requireNonNull(strategy, "Execution strategy should not be null");
-		this.version = cache.load(path, executor);
+		this.version = loadVersion(path, executor);
 
 		// Check if this instance may be used safely.
 		if (!strategy.isSupported(version)) {
@@ -324,6 +324,18 @@ public class ExifTool implements AutoCloseable {
 		}
 
 		cleaner.register(this, new FinalizerTask(strategy));
+	}
+
+	/// Get the version of the `exiftool` executable at given path.
+	///
+	/// The version is cached: `exiftool` is run only once for a given path.
+	///
+	/// @param path Path to the ExifTool executable.
+	/// @param executor Executor used to handle command line.
+	/// @return The ExifTool version.
+	/// @throws com.thebuzzmedia.exiftool.exceptions.ExifToolNotFoundException If the ExifTool executable cannot be run.
+	static Version loadVersion(String path, CommandExecutor executor) {
+		return cache.load(path, executor);
 	}
 
 	/// Shut down this instance: stop the ExifTool process (if any) and release
