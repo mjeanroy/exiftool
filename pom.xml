@@ -51,8 +51,8 @@
 	</developers>
 
 	<scm>
-		<connection>scm:git:git@github.com:mjeanroy/exiftool.git</connection>
-		<developerConnection>scm:git:git@github.com:mjeanroy/exiftool.git</developerConnection>
+		<connection>scm:git:https://@github.com:mjeanroy/exiftool.git</connection>
+		<developerConnection>scm:git:https://@github.com:mjeanroy/exiftool.git</developerConnection>
 		<url>https://github.com/mjeanroy/exiftool</url>
 	  <tag>HEAD</tag>
   </scm>
