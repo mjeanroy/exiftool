@@ -15,7 +15,7 @@ Use the Maven wrapper (`./mvnw`).
 - Unit and integration tests: `./mvnw verify`
 - Single test class: `./mvnw test -Dtest=StayOpenStrategyTest`
 - Single test method: `./mvnw test -Dtest=StayOpenStrategyTest#it_should_execute_command`
-- Single integration test: `./mvnw verify -Dtest=ExifToolStayOpenIT -Dsurefire.failIfNoSpecifiedTests=false`
+- Single integration test: `./mvnw test -Dtest=ExifToolStayOpenIT`. `-Dtest` overrides surefire's `*IT.java` exclude, so the IT runs in the `test` phase. With `verify` it would run twice, once per surefire execution.
 - Javadoc (CI checks this): `./mvnw javadoc:javadoc`
 
 Notes:
