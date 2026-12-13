@@ -77,7 +77,7 @@ public class ToStringBuilder {
 		return appendValue(name, val);
 	}
 
-	/// Append new object field.
+	/// Append new numeric field.
 	///
 	/// @param name Field name.
 	/// @param value Field value.

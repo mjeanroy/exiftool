@@ -23,10 +23,10 @@ public interface StreamVisitor {
 
 	/// Read line.
 	///
-	/// Result is a boolean and should indicate if instance of [java.io.InputStream]
-	/// has a next line to read.
+	/// Result is a boolean and should indicate if the next line of the [java.io.InputStream]
+	/// should be read.
 	///
-	/// @param line Line.
+	/// @param line Line, `null` if the end of the stream has been reached.
 	/// @return `true` if next line should be read, `false` otherwise.
 	boolean readLine(String line);
 }

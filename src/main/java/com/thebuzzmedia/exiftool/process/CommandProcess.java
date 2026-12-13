@@ -24,7 +24,7 @@ import java.io.IOException;
 /// A process will define some methods to:
 /// - Read output until a condition returns `false`.
 /// - Send input stream to the opened process.
-/// - Check if process is closed or still opened.
+/// - Check if process is closed or still open.
 public interface CommandProcess extends AutoCloseable {
 
 	/// Read output until a null line is read.
@@ -32,13 +32,13 @@ public interface CommandProcess extends AutoCloseable {
 	/// Since command process will not be closed, a simple string
 	/// is returned (an exit status cannot be computed).
 	///
-	/// @return Command result.
+	/// @return Full output.
 	/// @throws java.io.IOException If an error occurred during operation.
 	String read() throws IOException;
 
 	/// Read output until:
 	/// - A null line is read.
-	/// - Handler returns false when line is read.
+	/// - Handler returns `false` when a line is read.
 	///
 	/// Since command process will not be closed, a simple string
 	/// is returned (an exit status cannot be computed).
@@ -66,7 +66,7 @@ public interface CommandProcess extends AutoCloseable {
 	/// @throws java.io.IOException If an error occurred during operation.
 	void flush() throws IOException;
 
-	/// Check if current process is still opened.
+	/// Check if current process is still open.
 	/// If this method returns `true`, then [#isClosed()] should return `false`.
 	///
 	/// @return `true` if process is open, `false` otherwise.

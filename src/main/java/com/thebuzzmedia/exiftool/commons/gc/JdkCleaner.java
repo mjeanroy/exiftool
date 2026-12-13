@@ -28,8 +28,8 @@ import static java.util.Objects.requireNonNull;
 
 /// Implementation of [Cleaner] using `java.lang.ref.Cleaner` implementation.
 ///
-/// This cleaner is created using reflection, once this library will support Java >= 9 only, we'll be
-/// able to get rid of Reflection.
+/// This cleaner is created using reflection: once this library requires Java >= 9, we'll be
+/// able to get rid of reflection.
 final class JdkCleaner implements Cleaner {
 
 	/// Create JDK cleaner.
@@ -45,7 +45,7 @@ final class JdkCleaner implements Cleaner {
 		return new JdkCleaner(cleaner, register);
 	}
 
-	/// Cleaner instance (instance of `java.lang.ref.Cleaner`.
+	/// Cleaner instance (instance of `java.lang.ref.Cleaner`).
 	private final Object cleaner;
 
 	/// Register method on cleaner instance.

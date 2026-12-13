@@ -27,7 +27,7 @@ class LoggerSlf4j implements Logger {
 	/// Create logger.
 	/// This constructor should be called by [com.thebuzzmedia.exiftool.logs.LoggerFactory] only.
 	///
-	/// @param name Logger name.
+	/// @param name The class the logger will be named after.
 	LoggerSlf4j(Class<?> name) {
 		this.log = org.slf4j.LoggerFactory.getLogger(name);
 	}

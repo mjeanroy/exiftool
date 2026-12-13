@@ -24,13 +24,13 @@ public final class Objects {
 	private Objects() {
 	}
 
-	/// Returns the first of two given parameters that is not `null`.
+	/// Returns the first of the given parameters that is not `null`.
 	///
 	/// @param val1 First value.
 	/// @param val2 Second value.
-	/// @param others Other value.
+	/// @param others Other values.
 	/// @param <T> Type of parameters.
-	/// @return First parameter if it is not `null`, second parameter otherwise.
+	/// @return First parameter that is not `null`, or `null` if all parameters are `null`.
 	@SafeVarargs
 	public static <T> T firstNonNull(T val1, T val2, T... others) {
 		if (val1 != null) {

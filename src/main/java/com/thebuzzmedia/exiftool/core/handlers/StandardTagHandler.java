@@ -32,7 +32,7 @@ import static java.util.Collections.unmodifiableMap;
 /// several threads).
 public class StandardTagHandler extends BaseTagHandler {
 
-	/// List of expected inputs.
+	/// Expected tags, indexed by their display name.
 	private final Map<String, Tag> inputs;
 
 	/// Create handler with expected list of tags to parse.

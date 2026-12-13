@@ -25,9 +25,9 @@ public final class Exceptions {
 
 	/// Coerce an unchecked Throwable to a RuntimeException:
 	///
-	/// - If the Throwable is an Error, throw it.
-	/// - If it is a [RuntimeException] return it.
-	/// - Otherwise, throw [IllegalStateException].
+	/// - If the Throwable is an [Error], throw it.
+	/// - If it is a [RuntimeException], return it.
+	/// - Otherwise, throw an [IllegalStateException].
 	///
 	/// @param t Original throwable.
 	/// @return Wrapped exception.

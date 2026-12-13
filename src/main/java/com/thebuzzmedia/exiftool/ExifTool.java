@@ -53,12 +53,12 @@ import static java.util.Collections.singleton;
 import static java.util.Objects.requireNonNull;
 
 /// Class used to provide a Java-like interface to Phil Harvey's excellent,
-/// Perl-based [ExifTool](http://www.sno.phy.queensu.ca/~phil/exiftool).
+/// Perl-based [ExifTool](https://exiftool.org).
 ///
 /// There are a number of other basic Java wrappers to ExifTool available online,
 /// but most of them only abstract out the actual Java-external-process execution
 /// logic and do no additional work to make integration with the external
-/// ExifTool any easier or intuitive from the perspective of the Java application
+/// ExifTool any easier or more intuitive from the perspective of the Java application
 /// written to make use of ExifTool.
 ///
 /// This class was written in order to make integration with ExifTool inside of a
@@ -70,9 +70,10 @@ import static java.util.Objects.requireNonNull;
 /// Phil Harvey's ExifTool is written in Perl and runs on all major platforms
 /// (including Windows) so no portability issues are introduced into your
 /// application by utilizing this class.
+///
 /// ## Usage
 ///
-/// Assuming ExifTool is installed on the host system correctly and either in the
+/// Assuming ExifTool is correctly installed on the host system and available in the
 /// system path, using this class to communicate with ExifTool is as simple as
 /// creating an instance using [ExifToolBuilder]:
 ///
@@ -80,9 +81,9 @@ import static java.util.Objects.requireNonNull;
 ///     ExifTool tool = new ExifToolBuilder().build();
 /// ```
 ///
-/// This mode assume that:
-/// - Path is set as an environment variable (i.e. `-Dexiftool.withPath=/usr/local/exiftool/bin/exiftool`).
-/// - Or globally available.
+/// This mode assumes that either:
+/// - The path is set with the `exiftool.path` system property (i.e. `-Dexiftool.path=/usr/local/exiftool/bin/exiftool`).
+/// - Or the `exiftool` executable is available in the system path.
 ///
 /// If you want to set the path of `ExifTool`, you can also specify it during creation:
 ///
@@ -94,7 +95,7 @@ import static java.util.Objects.requireNonNull;
 ///
 /// Once created, usage is as simple as making calls to [#getImageMeta(File, Collection)] or
 /// [#getImageMeta(File, Format, Collection)] with a list of [Tag] you want to pull
-/// values for from the given image.
+/// values for from the given image (or [#getImageMeta(File)] to read all tags).
 ///
 /// In this default mode, calls to [#getImageMeta] will automatically
 /// start an external ExifTool process to handle the request. After ExifTool has
@@ -102,8 +103,8 @@ import static java.util.Objects.requireNonNull;
 /// class parses the result before returning it to the caller.
 ///
 /// Results from calls to [#getImageMeta] are returned in a [Map]
-/// with the [com.thebuzzmedia.exiftool.core.StandardTag] values as the keys and [String] values for every
-/// tag that had a value in the image file as the values. [com.thebuzzmedia.exiftool.core.StandardTag]s with no
+/// with the requested [Tag] instances as the keys and [String] values for every
+/// tag that had a value in the image file as the values. Tags with no
 /// value found in the image are omitted from the result map.
 ///
 /// While each [com.thebuzzmedia.exiftool.core.StandardTag] provides a hint at which format the resulting value
@@ -112,14 +113,14 @@ import static java.util.Objects.requireNonNull;
 /// [com.thebuzzmedia.exiftool.core.StandardFormat#NUMERIC] and it is ultimately up to the caller to decide how
 /// best to parse or convert the returned values.
 ///
-/// The [com.thebuzzmedia.exiftool.core.StandardTag] Enum provides the [com.thebuzzmedia.exiftool.Tag#parse(String)]}
+/// The [com.thebuzzmedia.exiftool.core.StandardTag] enum provides the [com.thebuzzmedia.exiftool.Tag#parse(String)]
 /// convenience method for parsing given `String` values according to
-/// the Tag hint automatically for you if that is what you plan on doing,
-/// otherwise feel free to handle the return values anyway you want.
+/// the tag hint automatically for you if that is what you plan on doing,
+/// otherwise feel free to handle the return values any way you want.
 ///
 /// ### ExifTool -stay\_open Support
 ///
-/// ExifTool [8.36](http://u88.n24.queensu.ca/exiftool/forum/index.php/topic,1402.msg12933.html#msg12933)
+/// ExifTool [8.36](https://exiftool.org/forum/index.php?topic=1402.msg12933#msg12933)
 /// added a new persistent-process feature that allows ExifTool to stay
 /// running in a daemon mode and continue accepting commands via a file or stdin.
 ///
@@ -131,11 +132,12 @@ import static java.util.Objects.requireNonNull;
 /// This feature was added to ExifTool shortly after user
 /// [Christian Etter discovered](http://www.christian-etter.de/?p=458) the overhead
 /// for starting up a new Perl interpreter each time ExifTool is loaded accounts for
-/// roughly [98.4% of the total runtime](http://u88.n24.queensu.ca/exiftool/forum/index.php/topic,1402.msg6121.html#msg6121).
+/// roughly [98.4% of the total runtime](https://exiftool.org/forum/index.php?topic=1402.msg6121#msg6121).
 /// Support for using ExifTool in daemon mode is enabled by explicitly calling
-/// [ExifToolBuilder#enableStayOpen()] method.
+/// the [ExifToolBuilder#enableStayOpen()] method.
 ///
-/// Calling this method will create an instance of [ExifTool] with [com.thebuzzmedia.exiftool.core.strategies.StayOpenStrategy] execution strategy.
+/// The [ExifTool] instance built after calling this method will then use the
+/// [com.thebuzzmedia.exiftool.core.strategies.StayOpenStrategy] execution strategy.
 ///
 /// Because this feature requires ExifTool 8.36 or later, this class will
 /// actually verify support for the feature in the version of ExifTool
@@ -144,7 +146,7 @@ import static java.util.Objects.requireNonNull;
 /// ExifTool doesn't support the requested feature.
 ///
 /// In the event of an [com.thebuzzmedia.exiftool.exceptions.UnsupportedFeatureException], the caller can either
-/// upgrade the native ExifTool upgrade to the version required or simply avoid
+/// upgrade the native ExifTool to the required version or simply avoid
 /// using that feature to work around the exception.
 ///
 /// ### Automatic Resource Cleanup
@@ -156,36 +158,37 @@ import static java.util.Objects.requireNonNull;
 /// provides an automatic cleanup mechanism that runs, by default, after 10 minutes
 /// of inactivity to clean up those stray resources.
 ///
-/// The inactivity period can be controlled by modifying the `exifTool.processCleanupDelay` system variable.
-/// A value of `0` or less disabled the automatic cleanup process and requires you to cleanup
+/// The inactivity period can be controlled by setting the `exiftool.processCleanupDelay` system property
+/// (in milliseconds).
+/// A value of `0` or less disables the automatic cleanup process and requires you to clean up
 /// ExifTool instances on your own by calling [#close()] manually.
 ///
 /// You can also set this delay manually using [com.thebuzzmedia.exiftool.ExifToolBuilder]:
 ///
 /// ```
 ///     ExifTool exifTool = new ExifToolBuilder()
-///         .enableStayOpen(60000) // Try to clean resources once per minutes.
+///         .enableStayOpen(60000) // Stop the process after one minute of inactivity.
 ///         .build();
 /// ```
 ///
-/// Any class activity by way of calls to `getImageMeta` will always
+/// Any call to ExifTool (such as `getImageMeta` or `setImageMeta`) will always
 /// reset the inactivity timer, so in a busy system the cleanup thread could
 /// potentially never run, leaving the original host ExifTool process running
 /// forever (which is fine).
 ///
-/// This design was chosen to help make using the class and not introducing
-/// memory leaks and bugs into your code easier as well as making very inactive
-/// instances of this class light weight while not in-use by cleaning up after
+/// This design was chosen to make it easier to use this class without
+/// introducing memory leaks and bugs into your code, and to keep inactive
+/// instances of this class lightweight by having them clean up after
 /// themselves.
 ///
 /// The only overhead incurred when opening the process back up is a 250-500ms
-/// lag while launching the VM interpreter again on the first call (depending on
+/// lag while launching the Perl interpreter again on the first call (depending on
 /// host machine speed and load).
 ///
-/// ### Reusing a "closed" ExifTool Instance
+/// ### Reusing a "stopped" ExifTool Instance
 ///
-/// If you or the cleanup thread have called [#close()] on an instance of
-/// this class, cleaning up the host process and read/write streams, the instance
+/// If you have called [#stop()] on an instance of this class, or if the cleanup
+/// thread has stopped the host process and closed the read/write streams, the instance
 /// of this class can still be safely used. Any followup calls to `getImageMeta` will
 /// simply re-instantiate all the required resources necessary to service the call.
 ///
@@ -194,74 +197,73 @@ import static java.util.Objects.requireNonNull;
 /// back to sleep. In order for the process to execute as fast as possible, you
 /// would want to use ExifTool in daemon mode (use [ExifToolBuilder#enableStayOpen])
 /// and when done, instead of [#close()]-ing the instance of this class and throwing it
-/// out, you can keep the reference around and re-use it again when the job executes again an hour later.
+/// out, you can [#stop()] it, keep the reference around and re-use it again when the
+/// job executes again an hour later.
+///
+/// Note that once [#close()] has been called, the instance must not be used anymore.
 ///
 /// ### Performance
 ///
 /// Extra care is taken to ensure minimal object creation or unnecessary CPU
 /// overhead while communicating with the external process.
 /// [Pattern]s used to split the responses from the process are explicitly
-/// compiled and reused, string concatenation is minimized, Tag name lookup is
-/// done via a `static final` [Map] shared by all instances and
-/// so on.
+/// compiled and reused, string concatenation is minimized and so on.
 ///
 /// Additionally, extra care is taken to utilize the most optimal code paths when
-/// initiating and using the external process, for example, the
-/// [ProcessBuilder#command(List)] method is used to avoid the copying of
+/// initiating and using the external process, for example, a [ProcessBuilder] is
+/// created from a [List] of arguments to avoid the copying of
 /// array elements when [ProcessBuilder#command(String...)] is used and
 /// avoiding the (hidden) use of [StringTokenizer] when
 /// [Runtime#exec(String)] is called.
 ///
-/// All of this effort was done to ensure that imgscalr and its supporting
-/// classes continue to provide best-of-breed performance and memory utilization
-/// in long running/high performance environments (e.g. web applications).
+/// All of this effort was done to ensure that this library continues to provide
+/// best-of-breed performance and memory utilization in long running/high performance
+/// environments (e.g. web applications).
 ///
 /// ### Thread Safety
 ///
-/// Instances of this class **are Thread-safe** (note that version 1.1 of exiftool
-/// was not Thread-safe):
+/// Instances of this class **are thread-safe** (note that version 1.1 of this library
+/// was not thread-safe):
 /// - If `stay_open` is disabled, then a one-shot process is used for each command.
 /// - Otherwise a single process is open and read/write operations are streamed to this process.
 ///   In this case, each operation will be synchronized to ensure thread-safety.
 ///
-/// If you want to use ExifTool in a multi-threaded environment, I strongly suggest you to
-/// use a pool size: this is available out of the box. With this configuration, you will get at most
-/// a number of open process equal to the size of the pool. If a thread is trying to parse an image and no process
-/// is available, then ExifTool will wait for a process to be available.
+/// If you want to use ExifTool in a multi-threaded environment, I strongly suggest
+/// using a pool: this is available out of the box. With this configuration, you will get at most
+/// a number of open processes equal to the size of the pool. If a thread is trying to parse an image and no process
+/// is available, then it will wait for a process to be available.
 ///
 /// Here is the configuration to get a pool:
 ///
 /// ```
 ///     ExifTool exifTool = new ExifToolBuilder()
-///         .withPoolSize(10) // Allow 10 exiftool process in parallel
+///         .withPoolSize(10) // Allow 10 exiftool processes in parallel
 ///         .build();
 /// ```
 ///
 /// ### Why ExifTool?
 ///
-/// [ExifTool](http://www.sno.phy.queensu.ca/~phil/exiftool) is
+/// [ExifTool](https://exiftool.org) is
 /// written in Perl and requires an external process call from Java to make use
 /// of.
 ///
-/// While this would normally preclude a piece of software from inclusion into
-/// the imgscalr library (more complex integration), there is no other image
-/// metadata piece of software available as robust, complete and well-tested as
-/// ExifTool.
+/// While this makes integration more complex than with a pure Java library,
+/// there is no other image metadata software available that is as robust,
+/// complete and well-tested as ExifTool.
 ///
 /// In addition, ExifTool already runs on all major platforms
-/// (including Windows), so there was not a lack of portability introduced by
-/// providing an integration for it.
+/// (including Windows), so integrating it does not reduce portability.
 ///
 /// Allowing it to be used from Java is a boon to any Java project that needs the
-/// ability to read/write image-metadata from almost
-/// [any image or video file](http://www.sno.phy.queensu.ca/~phil/exiftool/#supported) format.
+/// ability to read/write image metadata from almost
+/// [any image or video file](https://exiftool.org/#supported) format.
 ///
 /// ### Alternatives
 ///
 /// If integration with an external Perl process is something your app cannot do
 /// and you still need image metadata-extraction capability, Drew Noakes has
 /// written the 2nd most robust image metadata library I have come
-/// across: [Metadata Extractor](http://drewnoakes.com/drewnoakes.com/code/exif/)
+/// across: [Metadata Extractor](https://github.com/drewnoakes/metadata-extractor)
 /// that you might want to look at.
 ///
 /// @author Riyad Kalla (software@thebuzzmedia.com)
@@ -272,7 +274,7 @@ public class ExifTool implements AutoCloseable {
 	private static final Cleaner cleaner = CleanerFactory.createCleaner();
 
 	/// Internal Logger.
-	/// Will used slf4j, log4j or internal implementation.
+	/// Will use slf4j, log4j2, log4j or the internal implementation.
 	private static final Logger log = LoggerFactory.getLogger(ExifTool.class);
 
 	/// Cache used to store `exiftool` version:
@@ -284,10 +286,9 @@ public class ExifTool implements AutoCloseable {
 	/// This executor will be used to execute exiftool process and commands.
 	private final CommandExecutor executor;
 
-	/// Exiftool Path.
+	/// Path to the ExifTool executable.
 	///
-	/// Path is first read from `exiftool.withPath` system property,
-	/// otherwise `exiftool` must be globally available.
+	/// See [ExifToolBuilder] for how the default value is resolved.
 	private final String path;
 
 	/// This is the version detected on exiftool executable.
@@ -296,19 +297,21 @@ public class ExifTool implements AutoCloseable {
 
 	/// ExifTool execution strategy.
 	///
-	/// This strategy implement how exiftool is effectively used (as one-shot
+	/// This strategy implements how exiftool is effectively used (as one-shot
 	/// process or with `stay_open` flag).
 	private final ExecutionStrategy strategy;
 
 	/// Create new ExifTool instance.
 	///
 	/// When exiftool is created, it will try to activate some features.
-	/// If feature is not available on this specific exiftool version, then
-	/// an it an [UnsupportedFeatureException] will be thrown.
+	/// If a feature is not available on this specific exiftool version, then
+	/// an [UnsupportedFeatureException] will be thrown.
 	///
-	/// @param path ExifTool withPath.
+	/// @param path Path to the ExifTool executable.
 	/// @param executor Executor used to handle command line.
 	/// @param strategy Execution strategy.
+	/// @throws UnsupportedFeatureException If the execution strategy is not supported by the ExifTool version.
+	/// @throws com.thebuzzmedia.exiftool.exceptions.ExifToolNotFoundException If the ExifTool executable cannot be run.
 	ExifTool(String path, CommandExecutor executor, ExecutionStrategy strategy) {
 		this.executor = requireNonNull(executor, "Executor should not be null");
 		this.path = notBlank(path, "ExifTool path should not be null");
@@ -323,9 +326,11 @@ public class ExifTool implements AutoCloseable {
 		cleaner.register(this, new FinalizerTask(strategy));
 	}
 
-	/// This method should be used to clean previous execution.
+	/// Shut down this instance: stop the ExifTool process (if any) and release
+	/// the associated resources (such as the cleanup scheduler).
 	///
-	/// **NOTE: Calling this method prevent this instance of [ExifTool] from being re-used.**
+	/// **NOTE: Calling this method prevents this instance of [ExifTool] from being re-used.**
+	/// Use [#stop()] if you want to release the process but keep using this instance.
 	///
 	/// @throws Exception If an error occurred while closing exiftool client.
 	@Override
@@ -337,8 +342,8 @@ public class ExifTool implements AutoCloseable {
 	///
 	/// **NOTE**: Calling this method does not preclude this
 	/// instance of [ExifTool] from being re-used, it merely disposes of
-	/// the native and internal resources until the next call to `getImageMeta`
-	/// causes them to be re-instantiated.
+	/// the native and internal resources until the next call to ExifTool
+	/// (such as `getImageMeta`) causes them to be re-instantiated.
 	///
 	/// @throws Exception If an error occurred while stopping exiftool client.
 	public void stop() throws Exception {
@@ -348,17 +353,17 @@ public class ExifTool implements AutoCloseable {
 	/// This method is used to determine if there is currently a running
 	/// ExifTool process associated with this class.
 	///
-	/// Any dependent processes and streams can be shutdown using
-	/// [#close()] and this class will automatically re-create them on the
+	/// Any dependent processes and streams can be stopped using
+	/// [#stop()] and this class will automatically re-create them on the
 	/// next call to [#getImageMeta] if necessary.
 	///
-	/// @return `true` if there is an external ExifTool process is still
-	/// running otherwise returns `false`.
+	/// @return `true` if an external ExifTool process is still
+	/// running, `false` otherwise.
 	public boolean isRunning() {
 		return strategy.isRunning();
 	}
 
-	/// Exiftool version pointed by this instance.
+	/// ExifTool version used by this instance.
 	///
 	/// @return Version.
 	public Version getVersion() {
@@ -369,10 +374,9 @@ public class ExifTool implements AutoCloseable {
 	/// Output format is numeric.
 	///
 	/// @param image Image.
-	/// @return Pair of tag associated with the value.
-	/// @throws IOException If something bad happen during I/O operations.
+	/// @return Map of tags associated with their values.
+	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tag is empty.
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image) throws IOException {
 		return getImageMeta(image, StandardFormat.NUMERIC);
@@ -382,10 +386,9 @@ public class ExifTool implements AutoCloseable {
 	///
 	/// @param image Image.
 	/// @param format Output format.
-	/// @return Pair of tag associated with the value.
-	/// @throws IOException If something bad happen during I/O operations.
+	/// @return Map of tags associated with their values.
+	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tag is empty.
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image, Format format) throws IOException {
 		StandardOptions options = StandardOptions.builder().withFormat(format).build();
@@ -396,10 +399,9 @@ public class ExifTool implements AutoCloseable {
 	///
 	/// @param image Image.
 	/// @param options ExifTool options.
-	/// @return Pair of tag associated with the value.
-	/// @throws IOException If something bad happen during I/O operations.
+	/// @return Map of tags associated with their values.
+	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tag is empty.
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image, ExifToolOptions options) throws IOException {
 		log.debug("Querying all tags from image: {}", image);
@@ -413,10 +415,10 @@ public class ExifTool implements AutoCloseable {
 	///
 	/// @param image Image.
 	/// @param tags List of tags to extract.
-	/// @return Pair of tag associated with the value.
-	/// @throws IOException If something bad happen during I/O operations.
+	/// @return Map of tags associated with their values.
+	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tag is empty.
+	/// @throws IllegalArgumentException If list of tags is empty.
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image, Collection<? extends Tag> tags) throws IOException {
 		return getImageMeta(image, StandardFormat.NUMERIC, tags);
@@ -427,10 +429,10 @@ public class ExifTool implements AutoCloseable {
 	/// @param image Image.
 	/// @param format Output format.
 	/// @param tags List of tags to extract.
-	/// @return Pair of tag associated with the value.
-	/// @throws IOException If something bad happen during I/O operations.
+	/// @return Map of tags associated with their values.
+	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tag is empty.
+	/// @throws IllegalArgumentException If list of tags is empty.
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image, Format format, Collection<? extends Tag> tags) throws IOException {
 		requireNonNull(format, "Format cannot be null.");
@@ -443,10 +445,10 @@ public class ExifTool implements AutoCloseable {
 	/// @param image Image.
 	/// @param options ExifTool options.
 	/// @param tags List of tags to extract.
-	/// @return Pair of tag associated with the value.
-	/// @throws IOException If something bad happen during I/O operations.
+	/// @return Map of tags associated with their values.
+	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tag is empty.
+	/// @throws IllegalArgumentException If list of tags is empty.
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image, ExifToolOptions options, Collection<? extends Tag> tags) throws IOException {
 		requireNonNull(options, "Options cannot be null.");
@@ -478,14 +480,18 @@ public class ExifTool implements AutoCloseable {
 		return tagHandler.getTags();
 	}
 
-	/// Run user's custom Exiftool command and returns raw output from Exiftool as string
-	/// This just passes the arguments to Exiftool and does not do any checking on the validity of
-	/// those arguments or validity of any image file in the argument before passing them to
-	/// Exiftool. The user is also responsible for parsing  the raw output that has been returned.
+	/// Run user's custom ExifTool command and return the raw output from ExifTool as a string.
 	///
-	/// @param arguments List of strings containing the commands to pass to exiftool
+	/// This just passes the arguments to ExifTool and does not do any checking on the validity of
+	/// those arguments or validity of any image file in the arguments before passing them to
+	/// ExifTool. The user is also responsible for parsing the raw output that has been returned.
+	///
+	/// **Note:** when `stay_open` is enabled, the arguments must end with `-execute`, otherwise
+	/// ExifTool will not run the command.
+	///
+	/// @param arguments List of arguments to pass to exiftool.
 	/// @return String with whatever exiftool outputs.
-	/// @throws IOException If something bad happen during I/O operations.
+	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If parameter is null.
 	public String getRawExifToolOutput(List<String> arguments) throws IOException {
 		requireNonNull(arguments, "Arguments cannot be null.");
@@ -502,6 +508,9 @@ public class ExifTool implements AutoCloseable {
 	/// @param image Image.
 	/// @param tags Tags to write.
 	/// @throws IOException If an error occurs during write operation.
+	/// @throws NullPointerException If one parameter is null.
+	/// @throws IllegalArgumentException If map of tags is empty.
+	/// @throws com.thebuzzmedia.exiftool.exceptions.UnwritableFileException If image cannot be written.
 	public void setImageMeta(File image, Map<? extends Tag, String> tags) throws IOException {
 		setImageMeta(image, StandardFormat.NUMERIC, tags);
 	}
@@ -512,18 +521,24 @@ public class ExifTool implements AutoCloseable {
 	/// @param format Specified format.
 	/// @param tags Tags to write.
 	/// @throws IOException If an error occurs during write operation.
+	/// @throws NullPointerException If one parameter is null.
+	/// @throws IllegalArgumentException If map of tags is empty.
+	/// @throws com.thebuzzmedia.exiftool.exceptions.UnwritableFileException If image cannot be written.
 	public void setImageMeta(File image, Format format, Map<? extends Tag, String> tags) throws IOException {
 		requireNonNull(format, "Format cannot be null.");
 		ExifToolOptions options = StandardOptions.builder().withFormat(format).build();
 		setImageMeta(image, options, tags);
 	}
 
-	/// Write image metadata in a specific format.
+	/// Write image metadata using the given options.
 	///
 	/// @param image Image.
 	/// @param options ExifTool options.
 	/// @param tags Tags to write.
 	/// @throws IOException If an error occurs during write operation.
+	/// @throws NullPointerException If one parameter is null.
+	/// @throws IllegalArgumentException If map of tags is empty.
+	/// @throws com.thebuzzmedia.exiftool.exceptions.UnwritableFileException If image cannot be written.
 	public void setImageMeta(File image, ExifToolOptions options, Map<? extends Tag, String> tags) throws IOException {
 		requireNonNull(image, "Image cannot be null and must be a valid stream of image data.");
 		requireNonNull(options, "Options cannot be null.");

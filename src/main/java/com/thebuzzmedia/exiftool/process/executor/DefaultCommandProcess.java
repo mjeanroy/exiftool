@@ -36,9 +36,9 @@ import static java.util.Objects.requireNonNull;
 
 /// Default implementation for [CommandProcess] interface.
 ///
-/// This implementation used instance of [InputStream] to handle
-/// read operation and instance of [OutputStream] to handle write
-/// operation. These streams may come from instance of [Process] for instance.
+/// This implementation uses an instance of [InputStream] to handle
+/// read operations and an instance of [OutputStream] to handle write
+/// operations. These streams may come from an instance of [Process], for example.
 ///
 /// **Note:** This implementation is not thread safe.
 public class DefaultCommandProcess implements CommandProcess {
@@ -61,6 +61,7 @@ public class DefaultCommandProcess implements CommandProcess {
 	private boolean close;
 
 	/// Create process.
+	///
 	/// @param is Input stream.
 	/// @param os Output stream.
 	/// @param err Error stream.

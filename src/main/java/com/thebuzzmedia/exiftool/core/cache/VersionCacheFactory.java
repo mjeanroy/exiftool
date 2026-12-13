@@ -30,6 +30,9 @@ public final class VersionCacheFactory {
 
 	/// Create new cache for exiftool version.
 	///
+	/// A cache backed by Guava is returned if Guava is available on the classpath,
+	/// otherwise a default implementation is used.
+	///
 	/// @return New instance of [VersionCache].
 	public static VersionCache newCache() {
 		return isGuavaAvailable() ? new GuavaVersionCache() : new DefaultVersionCache();

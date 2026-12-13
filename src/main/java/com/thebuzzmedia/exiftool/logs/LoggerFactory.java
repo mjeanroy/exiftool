@@ -30,8 +30,8 @@ import static com.thebuzzmedia.exiftool.commons.reflection.DependencyUtils.isSlf
 /// Verification is done in the following order:
 /// - Check from [LoggerProvider] registered using Java Service Provider Interface (see [ServiceLoader]).
 /// - If slf4j is defined, then it will be used.
-/// - If slf4j is defined, then it will be used.
-/// - If log4j is defined, it will be used.
+/// - If log4j2 is defined, then it will be used.
+/// - If log4j is defined, then it will be used.
 /// - Finally, instance of [com.thebuzzmedia.exiftool.logs.DefaultLogger] is used.
 public final class LoggerFactory {
 
@@ -49,9 +49,9 @@ public final class LoggerFactory {
 		loggerProvider = it.hasNext() ? it.next() : null;
 	}
 
-	/// Return a logger named corresponding to the class passed as parameter,
+	/// Return a logger named corresponding to the class passed as parameter.
 	///
-	/// @param klass the returned logger will be named after clazz.
+	/// @param klass the returned logger will be named after klass.
 	/// @return Logger implementation.
 	public static Logger getLogger(Class<?> klass) {
 		// First, discover using the ServiceProvider API.

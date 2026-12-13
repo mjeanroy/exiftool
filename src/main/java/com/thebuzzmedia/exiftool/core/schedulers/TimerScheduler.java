@@ -27,15 +27,15 @@ import static com.thebuzzmedia.exiftool.commons.lang.PreConditions.isPositive;
 
 /// Scheduler using [java.util.Timer] as internal task scheduler.
 ///
-/// This scheduler should be used only for compatibility reason (this was the very first kind of scheduler
-/// available), instead instance of [com.thebuzzmedia.exiftool.core.schedulers.DefaultScheduler] should
-/// be used.
+/// This scheduler should be used only for compatibility reasons (this was the very first kind of scheduler
+/// available): an instance of [com.thebuzzmedia.exiftool.core.schedulers.DefaultScheduler] should
+/// be used instead.
 public class TimerScheduler implements Scheduler {
 
 	/// Name of timer thread.
 	private final String name;
 
-	/// Schedule delay.
+	/// Schedule delay, in milliseconds.
 	/// This delay must be strictly positive.
 	private final long delay;
 
@@ -43,14 +43,14 @@ public class TimerScheduler implements Scheduler {
 	private final Timer timer;
 
 	/// Pending task.
-	/// This task should be cancel with [#stop()] method before any
+	/// This task should be cancelled with [#stop()] method before any
 	/// call to [#start(Runnable)] method.
 	private TimerTask pendingTask;
 
 	/// Create scheduler.
 	///
-	/// @param name Thread name.
-	/// @param delay Delay before task execution.
+	/// @param name Thread name (if `null`, a default name is used).
+	/// @param delay Delay before task execution, in milliseconds.
 	/// @throws IllegalArgumentException If `delay` is not strictly positive.
 	public TimerScheduler(String name, long delay) {
 		this.name = firstNonNull(name, "ExifTool Cleanup Timer");

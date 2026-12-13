@@ -31,7 +31,7 @@ public final class CommandExecutors {
 	private CommandExecutors() {
 	}
 
-	/// Create a fresh new withExecutor.
+	/// Create a fresh new executor.
 	///
 	/// @return Executor.
 	public static CommandExecutor newExecutor() {

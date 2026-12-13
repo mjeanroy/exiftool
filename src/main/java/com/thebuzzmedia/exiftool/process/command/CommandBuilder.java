@@ -26,7 +26,7 @@ import static com.thebuzzmedia.exiftool.commons.lang.PreConditions.notBlank;
 import static com.thebuzzmedia.exiftool.commons.lang.PreConditions.notEmpty;
 
 /// Command builder.
-/// This builder should be used to create immutable instance of [com.thebuzzmedia.exiftool.process.Command].
+/// This builder should be used to create immutable instances of [com.thebuzzmedia.exiftool.process.Command].
 public class CommandBuilder {
 
 	/// Get new builder.
@@ -61,6 +61,7 @@ public class CommandBuilder {
 	/// Create builder.
 	///
 	/// @param executable Executable value.
+	/// @param size The expected number of arguments.
 	/// @throws NullPointerException If executable is `null`.
 	/// @throws IllegalArgumentException If executable is empty or blank.
 	private CommandBuilder(String executable, int size) {
@@ -91,8 +92,8 @@ public class CommandBuilder {
 	///
 	/// @param arguments All arguments.
 	/// @return The builder.
-	/// @throws NullPointerException If arguments is `null`.
-	/// @throws IllegalArgumentException If arguments is empty.
+	/// @throws NullPointerException If arguments is `null`, or if one of the arguments is `null`.
+	/// @throws IllegalArgumentException If arguments is empty, or if one of the arguments is empty or blank.
 	public CommandBuilder addAll(Iterable<String> arguments) {
 		notEmpty(arguments, "Arguments should not be empty");
 		for (String arg : arguments) {

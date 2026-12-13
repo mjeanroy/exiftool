@@ -24,8 +24,8 @@ package com.thebuzzmedia.exiftool.process;
 /// - Output.
 /// - Status: success or failure.
 ///
-/// Most of the time, success and failure may be guess using exit status, but
-/// this may more complex.
+/// Most of the time, success and failure may be guessed using exit status, but
+/// this may be more complex.
 public interface CommandResult {
 
 	/// Exit status.

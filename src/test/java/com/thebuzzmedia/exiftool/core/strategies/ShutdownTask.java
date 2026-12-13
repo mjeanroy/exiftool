@@ -31,7 +31,7 @@ class ShutdownTask implements Runnable {
 	/// Pool strategy.
 	private final PoolStrategy pool;
 
-	/// Exception that may be thrown during [#pool#close()] operation.
+	/// Exception that may be thrown during `pool.shutdown()` operation.
 	private Exception thrown;
 
 	/// Create task.

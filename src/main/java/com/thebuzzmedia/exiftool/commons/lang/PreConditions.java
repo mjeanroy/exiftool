@@ -36,7 +36,7 @@ public final class PreConditions {
 	/// Ensures that a string is:
 	/// - Not `null`.
 	/// - Not empty.
-	/// - Not blank (i.e contains at least one character other than space).
+	/// - Not blank (i.e. contains at least one character other than whitespace).
 	///
 	/// @param val     Value to check.
 	/// @param message Message passed to thrown exception.
@@ -128,7 +128,7 @@ public final class PreConditions {
 		return nb;
 	}
 
-	/// Check that a given file exist and is readable.
+	/// Check that a given file exists and is readable.
 	///
 	/// @param file    File to check.
 	/// @param message Error message.
@@ -145,14 +145,14 @@ public final class PreConditions {
 		return file;
 	}
 
-	/// Check that a given file exist and is writable.
+	/// Check that a given file exists and is writable.
 	///
 	/// @param file    File to check.
 	/// @param message Error message.
 	/// @return Original file.
 	/// @throws NullPointerException    If `file` is `null`.
-	/// @throws UnreadableFileException If `file` does not exist.
-	/// @throws UnreadableFileException If `file` cannot be updated.
+	/// @throws UnwritableFileException If `file` does not exist.
+	/// @throws UnwritableFileException If `file` cannot be updated.
 	public static File isWritable(File file, String message) {
 		requireNonNull(file, message);
 		if (!file.exists() || !file.canWrite()) {

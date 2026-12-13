@@ -33,7 +33,7 @@ import java.util.List;
 /// This is the default strategy.
 ///
 /// For each execution, a one-shot process is:
-/// - Created using withExecutor.
+/// - Created using the given executor.
 /// - Used to execute command line.
 /// - Closed at the end of the execution.
 public class DefaultStrategy implements ExecutionStrategy {

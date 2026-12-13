@@ -32,7 +32,10 @@ import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/// Execution strategy that use `exiftool` with the `stay_open` feature.
+/// Execution strategy that uses `exiftool` with the `stay_open` feature.
+///
+/// A single `exiftool` process is started on first use and re-used for the next executions.
+/// Executions are synchronized, so only one command is sent to the process at a time.
 public class StayOpenStrategy implements ExecutionStrategy {
 
 	/// Class Logger.
@@ -43,18 +46,19 @@ public class StayOpenStrategy implements ExecutionStrategy {
 
 	/// Scheduler: will be used to perform automatic cleanup.
 	///
-	/// If automatic cleanup is disabled (if delay is equal or less than zero),
-	/// then it will be set to `null`.
+	/// If automatic cleanup is disabled, a no-op scheduler
+	/// (such as [com.thebuzzmedia.exiftool.core.schedulers.NoOpScheduler]) should be used.
 	private final Scheduler scheduler;
 
 	/// Process opened when the first execution is called.
-	/// This process will remain open until a call to [#close] is made.
+	/// This process will remain open until a call to [#close] is made (manually
+	/// or by the automatic cleanup task).
 	private CommandProcess process;
 
 	/// Create strategy.
 	/// Scheduler provided in parameter will be used to clean resources (exiftool process).
 	///
-	/// @param scheduler Delay between automatic cleanup.
+	/// @param scheduler Scheduler used to perform automatic cleanup.
 	public StayOpenStrategy(Scheduler scheduler) {
 		this.scheduler = scheduler;
 	}
@@ -120,7 +124,7 @@ public class StayOpenStrategy implements ExecutionStrategy {
 		shutdownScheduler();
 	}
 
-	/// Close pending cleanup task and stop scheduler.
+	/// Cancel pending cleanup task.
 	/// This scheduler may be re-used if necessary.
 	private synchronized void closeScheduler() {
 		// Try to stop cleanup task
@@ -139,8 +143,8 @@ public class StayOpenStrategy implements ExecutionStrategy {
 		}
 	}
 
-	/// Close pending cleanup task and stop scheduler.
-	/// This scheduler may be re-used if necessary.
+	/// Cancel pending cleanup task and shut down scheduler.
+	/// This scheduler cannot be re-used afterwards.
 	private synchronized void shutdownScheduler() {
 		// Try to stop cleanup task
 		// Note: If task is not stopped, it may be executed later
@@ -188,11 +192,11 @@ public class StayOpenStrategy implements ExecutionStrategy {
 		}
 	}
 
-	/// This is exactly the same operation as [#close] but catch
-	/// all exceptions and log stacktrace.
+	/// This is exactly the same operation as [#close] but catches
+	/// all exceptions and logs the stacktrace.
 	///
 	/// This method should be used internally to perform a close operation
-	/// without catching or propagate exceptions.
+	/// without propagating exceptions.
 	private synchronized void safeClose() {
 		try {
 			close();

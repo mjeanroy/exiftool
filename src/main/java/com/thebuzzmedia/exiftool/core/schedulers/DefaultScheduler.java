@@ -32,14 +32,13 @@ import static java.util.Objects.requireNonNull;
 
 /// Default implementation for `exiftool` [com.thebuzzmedia.exiftool.Scheduler].
 ///
-/// This scheduler will execute a task in a specified amount of time:
-/// - Time must be specified during construction.
+/// This scheduler will execute a task after a specified delay:
+/// - Delay must be specified during construction.
 /// - Time unit (milliseconds, seconds, hours, etc.) may be defined during construction.
 ///
-/// **Note:** This scheduler will stop pending task when instance is
-/// garbage collected. This is just a small security but we cannot guarantee when
-/// instance will be garbage collected. For this reason, it should be up to the caller
-/// to stop this scheduler when it is not needed anymore.
+/// **Note:** Pending tasks are not cancelled automatically, and the internal thread
+/// is not released until [#shutdown()] is called: it is up to the caller
+/// to shut down this scheduler when it is not needed anymore.
 public class DefaultScheduler implements Scheduler {
 
 	/// Class Logger.
@@ -52,12 +51,12 @@ public class DefaultScheduler implements Scheduler {
 	private final SchedulerDuration terminationDelay;
 
 	/// Executor used to defer task execution.
-	/// This withExecutor will produce instance of [RunnableFuture] tasks.
+	/// This executor will produce instances of [RunnableFuture] tasks.
 	private final ScheduledThreadPoolExecutor executor;
 
 	/// Create new scheduler.
 	/// Default time unit is [TimeUnit#MILLISECONDS].
-	/// A default withExecutor will be created.
+	/// A default executor will be created.
 	///
 	/// @param delay Delay.
 	/// @throws IllegalArgumentException If `delay` is less than or equal to zero.
@@ -68,7 +67,7 @@ public class DefaultScheduler implements Scheduler {
 	}
 
 	/// Create new scheduler.
-	/// A default withExecutor will be created.
+	/// A default executor will be created.
 	///
 	/// @param delay Delay.
 	/// @param timeUnit Time Unit.
@@ -81,22 +80,20 @@ public class DefaultScheduler implements Scheduler {
 	}
 
 	/// Create new scheduler.
-	/// Default time unit is [TimeUnit#MILLISECONDS].
-	/// A default withExecutor will be created.
+	/// A default executor will be created, and the termination delay is set to 5 seconds.
 	///
-	/// @param executionDelay The delay between execution.
-	/// @throws IllegalArgumentException If `delay` is less than or equal to zero.
+	/// @param executionDelay The delay before task execution.
+	/// @throws NullPointerException If `executionDelay` is `null`.
 	public DefaultScheduler(SchedulerDuration executionDelay) {
 		this(executionDelay, seconds(5));
 	}
 
 	/// Create new scheduler.
-	/// A default withExecutor will be created.
+	/// A default executor will be created.
 	///
-	/// @param executionDelay The delay between scheduler execution.
+	/// @param executionDelay The delay before task execution.
 	/// @param terminationDelay The delay to use to wait for termination when scheduler is shutting down.
-	/// @throws NullPointerException If `timeUnit` is `null`.
-	/// @throws IllegalArgumentException If `delay` is less than or equal to zero.
+	/// @throws NullPointerException If `executionDelay` or `terminationDelay` is `null`.
 	public DefaultScheduler(SchedulerDuration executionDelay, SchedulerDuration terminationDelay) {
 		this.executionDelay = requireNonNull(executionDelay, "Execution delay must not be null");
 		this.terminationDelay = requireNonNull(terminationDelay, "Termination delay must not be null");

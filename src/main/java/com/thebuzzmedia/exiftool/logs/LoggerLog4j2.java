@@ -29,7 +29,7 @@ class LoggerLog4j2 implements Logger {
 	/// Create logger.
 	/// This constructor should be called by [LoggerFactory] only.
 	///
-	/// @param name Logger name.
+	/// @param name The class the logger will be named after.
 	LoggerLog4j2(Class<?> name) {
 		this.log = LogManager.getLogger(name);
 	}

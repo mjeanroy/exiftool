@@ -17,7 +17,7 @@
 
 package com.thebuzzmedia.exiftool.exceptions;
 
-/// Basic Exception.
+/// Base class of unchecked exceptions thrown by this library.
 /// Should be extended.
 class AbstractExifException extends RuntimeException {
 

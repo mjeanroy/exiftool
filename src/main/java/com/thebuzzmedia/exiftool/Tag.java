@@ -20,9 +20,9 @@ package com.thebuzzmedia.exiftool;
 /// A [Tag] is a value that can be easily extracted from images with
 /// an external install of ExifTool.
 ///
-/// A tag that can be easily parsed to a valid value
+/// A tag can be easily parsed to a valid value
 /// using the [#parse(String)] hint from each [Tag].
-/// Using this method allow anyone to convert a string value to the correct
+/// Using this method allows anyone to convert a string value to the correct
 /// data format.
 ///
 /// Implementations should not make an attempt at converting the value automatically
@@ -36,7 +36,7 @@ package com.thebuzzmedia.exiftool;
 /// approach.
 ///
 /// The types provided by each tag are merely a hint based on the
-/// [ExifTool Tag Guide](http://www.sno.phy.queensu.ca/~phil/exiftool/TagNames/index.html)
+/// [ExifTool Tag Guide](https://exiftool.org/TagNames/index.html)
 /// by Phil Harvey; the caller is free to parse or process the returned [String] values
 /// any way they wish.
 ///
@@ -52,7 +52,7 @@ public interface Tag {
 	String getName();
 
 	/// Used to get the display name of the tag, which is the actual name printed
-	/// by the tool on stout.
+	/// by the tool on stdout.
 	/// For simple tags this is equivalent to value returned by `getName`.
 	///
 	/// @since 2.4.0

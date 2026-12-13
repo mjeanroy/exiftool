@@ -22,7 +22,7 @@ import com.thebuzzmedia.exiftool.process.CommandResult;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/// Build to create mock instance of [com.thebuzzmedia.exiftool.process.CommandResult] class.
+/// Builder used to create mock instances of [com.thebuzzmedia.exiftool.process.CommandResult] class.
 public class CommandResultBuilder {
 
 	/// Exit Value.

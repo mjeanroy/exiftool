@@ -24,7 +24,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /// Enum used to pre-define a convenient list of tags that can be easily
-/// extracted from images using this class with an external install of
+/// extracted from images using this library with an external install of
 /// ExifTool.
 ///
 /// Each tag defined also includes a type hint for the parsed value
@@ -32,18 +32,18 @@ import java.util.regex.Pattern;
 /// value format is used.
 ///
 /// The types provided by each tag are merely a hint based on the
-/// [ExifTool Tag Guide](http://www.sno.phy.queensu.ca/~phil/exiftool/TagNames/index.html)
+/// [ExifTool Tag Guide](https://exiftool.org/TagNames/index.html)
 /// by Phil Harvey; the caller is free to parse or process the returned [String] values any way they wish.
 ///
 /// This list was determined by looking at the common metadata tag values
 /// written to images by popular mobile devices (iPhone, Android) as well as
-/// cameras like simple point and shoots as well as DSLRs.
+/// cameras like simple point-and-shoots as well as DSLRs.
 ///
 /// As an additional source of input the list of supported/common EXIF formats that Flickr
 /// supports was also reviewed to ensure the most common/useful tags were
 /// being covered here.
 ///
-/// Please email me or file an issue if you think this list is missing a commonly
+/// Please file an issue if you think this list is missing a commonly
 /// used tag that should be added to it.
 ///
 /// @author Riyad Kalla (software@thebuzzmedia.com)
@@ -71,6 +71,7 @@ public enum StandardTag implements Tag {
 	WHITE_BALANCE("WhiteBalance", Type.INTEGER),
 
 	/// BrightnessValue tag.
+	///
 	/// @see <a href="https://exiftool.org/TagNames/EXIF.html">EXIF Tags</a>
 	BRIGHTNESS("BrightnessValue", Type.DOUBLE),
 
@@ -101,6 +102,7 @@ public enum StandardTag implements Tag {
 	SHUTTER_SPEED("ShutterSpeedValue", Type.DOUBLE),
 
 	/// DigitalZoomRatio tag.
+	///
 	/// @see <a href="https://exiftool.org/TagNames/EXIF.html">EXIF Tags</a>
 	DIGITAL_ZOOM_RATIO("DigitalZoomRatio", Type.DOUBLE),
 
@@ -270,7 +272,7 @@ public enum StandardTag implements Tag {
 	RATING("Rating", Type.INTEGER),
 
 	/// RatingPercent tag.
-	///`
+	///
 	/// @see <a href="https://exiftool.org/TagNames/EXIF.html">EXIF Tags</a>
 	RATING_PERCENT("RatingPercent", Type.INTEGER),
 
@@ -483,7 +485,7 @@ public enum StandardTag implements Tag {
 	private final String name;
 
 	/// Used to get a hint for the native type of this tag's value as
-	/// specified by Phil Harvey's [ExifTool Tag Guide](http://www.sno.phy.queensu.ca/~phil/exiftool/TagNames/index.html).
+	/// specified by Phil Harvey's [ExifTool Tag Guide](https://exiftool.org/TagNames/index.html).
 	private final Type type;
 
 	StandardTag(String name, Type type) {

@@ -36,49 +36,45 @@ import static com.thebuzzmedia.exiftool.process.executor.CommandExecutors.newExe
 
 /// Builder for [ExifTool] instance.
 ///
-/// This builder should be used to create instance of [com.thebuzzmedia.exiftool.ExifTool].
+/// This builder should be used to create instances of [com.thebuzzmedia.exiftool.ExifTool].
 ///
 /// ## Settings
 ///
 /// ### Path
 ///
-/// Set the absolute withPath to the ExifTool executable on the host system running
-/// this class as defined by the `exiftool.withPath` system property.
-/// If set, value will be used, otherwise, withPath will be read:
-/// - From system property. This system property can be set on startup
-///   with `-Dexiftool.withPath=/withPath/to/exiftool` or by
-///   calling [System#setProperty(String, String)] before
-///   this class is loaded.
-/// - Default value is `exiftool`. In this case, `exiftool`
+/// Path to the ExifTool executable on the host system. It is resolved in this order:
+/// - The value given to [#withPath(String)] or [#withPath(File)], if any.
+/// - Otherwise, the value of the `exiftool.path` system property. This system property
+///   can be set on startup with `-Dexiftool.path=/path/to/exiftool` or by
+///   calling [System#setProperty(String, String)] before [#build()] is called.
+/// - Otherwise, the default value `exiftool`. In this case, the `exiftool`
 ///   command must be globally available.
 ///
-/// If ExifTool is on your system withPath and running the command `exiftool`
+/// If ExifTool is on your system path and running the command `exiftool`
 /// successfully executes it, leaving this value unchanged will work fine on
 /// any platform. If the ExifTool executable is named something else or not
-/// in the system withPath, then this property will need to be set to point at it
+/// in the system path, then this property will need to be set to point at it
 /// before using this class.
 ///
-/// On Windows be sure to double-escape the withPath to the tool,
-/// for example: `-Dexiftool.withPath=C:\\\\Tools\\\\exiftool.exe`.
+/// On Windows, remember to escape backslashes when setting the path from a Java string literal,
+/// for example: `System.setProperty("exiftool.path", "C:\\Tools\\exiftool.exe")`.
 ///
-/// Default value is `exiftool`.
-///
-/// Relative withPath values (e.g. `bin/tools/exiftool`) are executed with
+/// Relative path values (e.g. `bin/tools/exiftool`) are executed with
 /// relation to the base directory the VM process was started in. Essentially
 /// the directory that `new File(".").getAbsolutePath()` points at
 /// during runtime.
 ///
-/// #### Executor
+/// ### Executor
 ///
-/// Executor is the component responsible for executing command line on the
+/// Executor is the component responsible for executing command lines on the
 /// system. Most of the time, the default should be fine, but if you want to tune
-/// the used withExecutor, then this property is for you.
+/// the executor, then this property is for you.
 ///
-/// Custom withExecutor must implement [com.thebuzzmedia.exiftool.process.CommandExecutor] interface.
+/// A custom executor must implement the [com.thebuzzmedia.exiftool.process.CommandExecutor] interface.
 ///
-/// #### Stay Open Strategy
+/// ### Stay Open Strategy
 ///
-/// ExifTool [8.36](http://u88.n24.queensu.ca/exiftool/forum/index.php/topic,1402.msg12933.html#msg12933)
+/// ExifTool [8.36](https://exiftool.org/forum/index.php?topic=1402.msg12933#msg12933)
 /// added a new persistent-process feature that allows ExifTool to stay
 /// running in a daemon mode and continue accepting commands via a file or stdin.
 ///
@@ -95,7 +91,7 @@ import static com.thebuzzmedia.exiftool.process.executor.CommandExecutors.newExe
 /// **Usage:**
 ///
 /// ```
-///     final ExifTool exifTool;
+///     ExifTool exifTool;
 ///     try {
 ///         exifTool = new ExifToolBuilder()
 ///             .enableStayOpen()
@@ -106,7 +102,12 @@ import static com.thebuzzmedia.exiftool.process.executor.CommandExecutors.newExe
 ///     }
 /// ```
 ///
-/// #### Custom Strategies
+/// ### Pool Strategy
+///
+/// To run several ExifTool processes in parallel (with the `stay_open` flag), use
+/// [#withPoolSize(int)] or [#withPoolSize(int, long)].
+///
+/// ### Custom Strategies
 ///
 /// If default strategies are not enough, you can easily provide your own using
 /// the [#withStrategy] method.
@@ -129,7 +130,7 @@ public class ExifToolBuilder {
 	/// Function to get default cleanup interval.
 	private static final DelayFunction DELAY = new DelayFunction();
 
-	/// Function to get default executor environment.
+	/// Function to get default executor.
 	private static final ExecutorFunction EXECUTOR = new ExecutorFunction();
 
 	/// ExifTool path.
@@ -158,8 +159,9 @@ public class ExifToolBuilder {
 	}
 
 	/// Override default path.
-	/// Default path is defined by the environment property `exiftool.path` or is
-	/// set with `exiftool` otherwise. Setting the path explicitly will disable automatic
+	///
+	/// Default path is defined by the system property `exiftool.path` or is
+	/// set to `exiftool` otherwise. Setting the path explicitly will disable automatic
 	/// lookup.
 	///
 	/// @param path New path.
@@ -172,8 +174,8 @@ public class ExifToolBuilder {
 
 	/// Override default path.
 	///
-	/// Default path is defined by the environment property `exiftool.path` or is
-	/// set with `exiftool` otherwise. Setting the path explicitly will disable automatic
+	/// Default path is defined by the system property `exiftool.path` or is
+	/// set to `exiftool` otherwise. Setting the path explicitly will disable automatic
 	/// lookup.
 	///
 	/// **Note:** If path is not an executable file, a warning
@@ -181,6 +183,7 @@ public class ExifToolBuilder {
 	///
 	/// @param path New path.
 	/// @return Current builder.
+	/// @throws NullPointerException If `path` is `null`.
 	public ExifToolBuilder withPath(File path) {
 		log.debug("Set path: {}", path);
 
@@ -194,7 +197,7 @@ public class ExifToolBuilder {
 
 	/// Override default exifTool executor.
 	///
-	/// @param executor New withExecutor.
+	/// @param executor New executor.
 	/// @return Current builder.
 	public ExifToolBuilder withExecutor(CommandExecutor executor) {
 		log.debug("Set withExecutor: {}", executor);
@@ -203,6 +206,9 @@ public class ExifToolBuilder {
 	}
 
 	/// Enable `stay_open` feature.
+	///
+	/// The cleanup delay is read from the `exiftool.processCleanupDelay` system property
+	/// (in milliseconds, default is 10 minutes).
 	///
 	/// @return Current builder.
 	public ExifToolBuilder enableStayOpen() {
@@ -220,12 +226,13 @@ public class ExifToolBuilder {
 	/// Enable `stay_open` feature.
 	///
 	/// **Note:**
-	/// - If {link #withStrategy} is called, then calling this method
+	/// - If [#withStrategy] is called, then calling this method
 	///   is useless.
-	/// - If {link #enableStayOpen(scheduler} is called, then calling this method is
+	/// - If [#enableStayOpen(Scheduler)] is called, then calling this method is
 	///   useless.
 	///
-	/// @param cleanupDelay Interval (in milliseconds) between automatic clean operation.
+	/// @param cleanupDelay Delay of inactivity (in milliseconds) before the process is automatically stopped.
+	///                     A value less than or equal to zero disables the automatic cleanup.
 	/// @return Current builder.
 	public ExifToolBuilder enableStayOpen(long cleanupDelay) {
 		log.debug("Enable 'stay_open' feature");
@@ -246,11 +253,11 @@ public class ExifToolBuilder {
 	/// Enable `stay_open` feature and perform cleanup task using given `scheduler`.
 	///
 	/// **Note:**
-	/// - If [#withStrategy] has already been called, then calling is useless.
-	/// - If [#enableStayOpen(long)] has already been called, then given `delay` will be
+	/// - If [#withStrategy] is called, then calling this method is useless.
+	/// - If [#enableStayOpen(long)] is called, then the given `delay` will be
 	///   ignored and the specified scheduler will be used.
 	///
-	/// @param scheduler Scheduler used to process automatic cleanup task..
+	/// @param scheduler Scheduler used to process automatic cleanup task.
 	/// @return Current builder.
 	public ExifToolBuilder enableStayOpen(Scheduler scheduler) {
 		log.debug("Enable 'stay_open' feature");
@@ -269,8 +276,8 @@ public class ExifToolBuilder {
 
 	/// Override default execution strategy.
 	///
-	/// **If [#enableStayOpen] has been called, then strategy associated with `stay_open` flag
-	/// will be ignored.**
+	/// **If [#enableStayOpen] or [#withPoolSize] has been called, then the strategy associated
+	/// with these settings will be ignored.**
 	///
 	/// @param strategy Strategy.
 	/// @return Current builder.
@@ -287,11 +294,15 @@ public class ExifToolBuilder {
 	}
 
 	/// Override default execution strategy:
-	/// - a pool of [StayOpenStrategy] with a size of `poolSize` will be used.
+	/// - A pool of [StayOpenStrategy] with a size of `poolSize` will be used.
 	/// - Default scheduler instances will be used with a delay of `cleanupDelay`.
 	///
+	/// A pool takes precedence over [#enableStayOpen], but is ignored if [#withStrategy] is called.
+	/// If `poolSize` is less than or equal to zero, this method does nothing.
+	///
 	/// @param poolSize Pool size.
-	/// @param cleanupDelay Cleanup delay for each scheduler of pool elements.
+	/// @param cleanupDelay Cleanup delay (in milliseconds) for each scheduler of pool elements.
+	///                     A value less than or equal to zero disables the automatic cleanup.
 	/// @return Current builder.
 	public ExifToolBuilder withPoolSize(int poolSize, long cleanupDelay) {
 		log.debug("Overriding default strategy");
@@ -309,7 +320,10 @@ public class ExifToolBuilder {
 
 	/// Override default execution strategy:
 	/// - A pool of [StayOpenStrategy] with a size of `poolSize` will be used.
-	/// - No cleanup scheduler will be used (use [#withPoolSize(int, long)] instead.
+	/// - No cleanup scheduler will be used (use [#withPoolSize(int, long)] instead).
+	///
+	/// A pool takes precedence over [#enableStayOpen], but is ignored if [#withStrategy] is called.
+	/// If `poolSize` is less than or equal to zero, this method does nothing.
 	///
 	/// @param poolSize Pool size.
 	/// @return Current builder.
@@ -330,6 +344,8 @@ public class ExifToolBuilder {
 	/// Create exiftool instance with previous settings.
 	///
 	/// @return Exiftool instance.
+	/// @throws com.thebuzzmedia.exiftool.exceptions.UnsupportedFeatureException If the execution strategy is not supported by the ExifTool version.
+	/// @throws com.thebuzzmedia.exiftool.exceptions.ExifToolNotFoundException If the ExifTool executable cannot be run.
 	public ExifTool build() {
 		String path = firstNonNull(this.path, PATH);
 		CommandExecutor executor = firstNonNull(this.executor, EXECUTOR);
@@ -373,10 +389,8 @@ public class ExifToolBuilder {
 	///
 	/// This system property can be set on startup with `-Dexiftool.path=/path/to/exiftool`
 	/// or by calling [System#setProperty(String, String)] before
-	/// this class is loaded.
+	/// [ExifToolBuilder#build()] is called.
 	///
-	/// On Windows be sure to double-escape the path to the tool,
-	/// for example: `-Dexiftool.path=C:\\\\Tools\\\\exiftool.exe`.
 	/// Default value is `exiftool`.
 	private static class PathFunction implements FactoryFunction<String> {
 		@Override
@@ -390,23 +404,23 @@ public class ExifToolBuilder {
 	/// used to communicate with it when the `stay_open` feature is
 	/// used.
 	///
-	/// Ever time a call to [ExifTool#getImageMeta(File)] is processed, the timer
+	/// Every time a call to ExifTool (such as [ExifTool#getImageMeta(File)]) is processed, the timer
 	/// keeping track of cleanup is reset; more specifically, this class has to
 	/// experience no activity for this duration of time before the cleanup
 	/// process is fired up and cleans up the host OS process and the stream
 	/// resources.
 	///
 	/// Any subsequent calls to [ExifTool#getImageMeta(File)] after a cleanup simply
-	/// re-initializes the resources.
+	/// re-initialize the resources.
 	///
 	/// This system property can be set on startup with `-Dexiftool.processCleanupDelay=600000`
 	/// or by calling [System#setProperty(String, String)] before
-	/// this class is loaded.
+	/// [ExifToolBuilder#build()] is called.
 	///
-	/// Setting this value to 0 disables the automatic cleanup thread completely
-	/// and the caller will need to manually cleanup the external ExifTool
-	/// process and read/write streams by calling [ExifTool#close] method.
-	/// Default value is `600, 000` (10 minutes).
+	/// Setting this value to 0 (or less) disables the automatic cleanup thread completely
+	/// and the caller will need to manually clean up the external ExifTool
+	/// process and read/write streams by calling the [ExifTool#close] method.
+	/// Default value is `600000` (10 minutes).
 	private static class DelayFunction implements FactoryFunction<Long> {
 		@Override
 		public Long apply() {

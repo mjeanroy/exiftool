@@ -21,7 +21,8 @@ import com.thebuzzmedia.exiftool.process.CommandResult;
 
 import java.io.IOException;
 
-/// Exception thrown when exiftool program is missing.
+/// Exception thrown when the exiftool program is missing or cannot be run
+/// (i.e. `exiftool -ver` fails).
 public class ExifToolNotFoundException extends AbstractExifException {
 
 	/// ExifTool path defined during command execution.
@@ -59,7 +60,7 @@ public class ExifToolNotFoundException extends AbstractExifException {
 
 	/// Get result triggered during command execution.
 	///
-	/// @return The result triggered during command execution.
+	/// @return The result triggered during command execution, `null` if the command could not be run.
 	public CommandResult getResult() {
 		return result;
 	}

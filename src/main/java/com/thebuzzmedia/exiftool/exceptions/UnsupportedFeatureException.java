@@ -23,14 +23,14 @@ import static java.lang.String.format;
 
 /// Class used to define an exception that occurs when the caller attempts to
 /// use a feature that the underlying native ExifTool install does
-/// not support (i.e. the version isn't new enough).
+/// not support (e.g. the version isn't new enough).
 ///
 /// @author Riyad Kalla (software@thebuzzmedia.com)
 /// @author Mickael Jeanroy
 /// @since 1.1
 public class UnsupportedFeatureException extends AbstractExifException {
 
-	/// Exif Version (this version do not support feature).
+	/// ExifTool version (this version does not support the feature).
 	private final Version version;
 
 	/// ExifTool path.
@@ -39,7 +39,7 @@ public class UnsupportedFeatureException extends AbstractExifException {
 	/// Create exception.
 	///
 	/// @param path ExifTool path.
-	/// @param version Exif Version.
+	/// @param version ExifTool version.
 	public UnsupportedFeatureException(String path, Version version) {
 		super(message(path, version));
 		this.version = version;

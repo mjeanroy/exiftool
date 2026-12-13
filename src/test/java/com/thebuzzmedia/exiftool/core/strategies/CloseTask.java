@@ -31,7 +31,7 @@ class CloseTask implements Runnable {
 	/// Pool strategy.
 	private final PoolStrategy pool;
 
-	/// Exception that may be thrown during [#pool#close()] operation.
+	/// Exception that may be thrown during `pool.close()` operation.
 	private Exception thrown;
 
 	/// Create task.

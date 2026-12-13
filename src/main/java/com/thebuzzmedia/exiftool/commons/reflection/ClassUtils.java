@@ -42,7 +42,7 @@ public final class ClassUtils {
 		}
 	}
 
-	/// Find static method with given return type parameter types on given class.
+	/// Find static method with given return type and parameter types on given class.
 	///
 	/// @param klass The class.
 	/// @param methodName The method name.
@@ -63,7 +63,7 @@ public final class ClassUtils {
 		}
 	}
 
-	/// Find non static method with given return type parameter types on given class.
+	/// Find non-static method with given return type and parameter types on given class.
 	///
 	/// @param klass The class.
 	/// @param methodName The method name.
@@ -123,7 +123,7 @@ public final class ClassUtils {
 	/// Check if given class is available on classpath.
 	///
 	/// @param klass Class name to check (FQN).
-	/// @return True if class is available, false otherwise.
+	/// @return `true` if class is available, `false` otherwise.
 	public static boolean isPresent(String klass) {
 		try {
 			Class.forName(klass);
@@ -134,7 +134,7 @@ public final class ClassUtils {
 		}
 	}
 
-	/// Thrown during reflection exceptions.
+	/// Thrown when a reflection operation fails.
 	public static class ReflectionException extends RuntimeException {
 		private ReflectionException(Throwable cause) {
 			super(cause);

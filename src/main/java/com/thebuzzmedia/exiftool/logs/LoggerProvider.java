@@ -18,12 +18,12 @@
 package com.thebuzzmedia.exiftool.logs;
 
 /// A provider for [Logger] instance, that can be used with the Service Provider
-/// Interface (see [java.util.ServiceLoader].
+/// Interface (see [java.util.ServiceLoader]).
 public interface LoggerProvider {
 
 	/// Create the logger.
 	///
-	/// @param klass The logger name.
+	/// @param klass The class the logger will be named after.
 	/// @return The logger instance.
 	Logger getLogger(Class<?> klass);
 }

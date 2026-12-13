@@ -26,7 +26,7 @@ import static java.util.Objects.requireNonNull;
 
 /// Implementation of [Cleaner] using `sun.misc.Cleaner` implementation.
 /// This cleaner is created using reflection, as `sun.misc.Cleaner` does not exist in Java >= 9.
-/// Once this library will support java >= 9 only, this implementation will be removed.
+/// Once this library requires Java >= 9, this implementation will be removed.
 final class UnsafeCleaner implements Cleaner {
 
 	/// Create "unsafe" cleaner.

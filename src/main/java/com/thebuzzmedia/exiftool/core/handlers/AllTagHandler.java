@@ -27,7 +27,7 @@ import com.thebuzzmedia.exiftool.core.UnspecifiedTag;
 /// several threads).
 public class AllTagHandler extends BaseTagHandler {
 
-	/// Create new [AllTagHandler]
+	/// Create new [AllTagHandler].
 	public AllTagHandler() {
 	}
 

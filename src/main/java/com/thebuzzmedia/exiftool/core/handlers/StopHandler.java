@@ -22,9 +22,9 @@ import com.thebuzzmedia.exiftool.process.OutputHandler;
 /// Check if line means it is the end of the stream.
 /// End is detected if:
 /// - Line is `null`.
-/// - Output is strictly equals to `{ready}`.
+/// - Line is strictly equal to `{ready}`.
 ///
-/// This handler is thread safe, stateless and is implemented as
+/// This handler is thread-safe, stateless and is implemented as
 /// a singleton.
 public class StopHandler implements OutputHandler {
 

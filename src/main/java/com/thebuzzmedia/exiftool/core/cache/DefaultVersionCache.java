@@ -32,7 +32,7 @@ import java.util.concurrent.FutureTask;
 import static com.thebuzzmedia.exiftool.commons.exceptions.Exceptions.launderThrowable;
 
 /// Default implementation for [VersionCache].
-/// Internally, this implementation use a [ConcurrentHashMap].
+/// Internally, this implementation uses a [ConcurrentHashMap].
 class DefaultVersionCache implements VersionCache {
 
 	/// Cache of computed results.

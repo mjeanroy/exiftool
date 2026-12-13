@@ -23,7 +23,7 @@ import java.io.File;
 ///
 /// A file cannot be written because:
 /// - It does not exist.
-/// - It is corrupted and cannot be updated.
+/// - The current process does not have permission to write it.
 public class UnwritableFileException extends AbstractExifException {
 
 	/// Unwritable file.

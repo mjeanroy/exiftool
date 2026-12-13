@@ -32,7 +32,7 @@ import static com.thebuzzmedia.exiftool.commons.io.IOs.closeQuietly;
 import static com.thebuzzmedia.exiftool.commons.io.IOs.readInputStream;
 import static java.util.Objects.requireNonNull;
 
-/// Default Executor.
+/// Default Executor, using [ProcessBuilder] to run commands.
 public class DefaultCommandExecutor implements CommandExecutor {
 
 	/// Class logger.

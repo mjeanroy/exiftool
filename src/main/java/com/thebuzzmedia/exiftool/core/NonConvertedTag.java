@@ -24,11 +24,11 @@ import com.thebuzzmedia.exiftool.commons.lang.ToStringBuilder;
 import java.util.Objects;
 
 /// Utility class used to generate tags which are not print converted. This is
-/// done in Exiftool by suffixing `#` to the tag and it has the same
-/// effect of `-n` but applied on a per-tag basis.
+/// done in ExifTool by suffixing `#` to the tag and it has the same
+/// effect as `-n` but applied on a per-tag basis.
 ///
 /// The class wraps another tag and manages its different query name.
-/// By design`NonConvertedTag.of(Tag.ANY)` is not equal to `Tag.ANY`
+/// By design `NonConvertedTag.of(StandardTag.ISO)` is not equal to `StandardTag.ISO`
 /// since it's possible to query two different formats of the same tag.
 ///
 /// @author Jack (jack@pixbits.com)

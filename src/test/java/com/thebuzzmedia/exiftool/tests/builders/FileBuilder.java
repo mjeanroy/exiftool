@@ -25,11 +25,11 @@ import static org.mockito.Mockito.when;
 /// Create a mock instance of [java.io.File].
 public class FileBuilder {
 
-	/// File name (this is the name, not the full withPath).
+	/// File name (this is the name, not the full path).
 	/// Must be initialized on construction.
 	private final String name;
 
-	/// Full withPath of file.
+	/// Full path of file.
 	/// Default is `/tmp`.
 	private String path;
 
@@ -71,9 +71,9 @@ public class FileBuilder {
 		return this;
 	}
 
-	/// Update file `withPath`.
+	/// Update file `path`.
 	///
-	/// @param path New withPath.
+	/// @param path New path.
 	/// @return Current builder.
 	public FileBuilder path(String path) {
 		this.path = path;

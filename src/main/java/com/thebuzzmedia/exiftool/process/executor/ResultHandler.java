@@ -20,12 +20,12 @@ package com.thebuzzmedia.exiftool.process.executor;
 import com.thebuzzmedia.exiftool.Constants;
 import com.thebuzzmedia.exiftool.process.OutputHandler;
 
-/// Simple command handler that just read output line by line
-/// and append each one in a [StringBuilder] instance.
+/// Simple command handler that just reads output line by line
+/// and appends each one to a [StringBuilder] instance.
 ///
-/// When current line is null, handler will return false.
+/// When current line is `null`, handler will return `false`.
 ///
-/// **Note:** that this handler is not thread safe and should be
+/// **Note:** this handler is not thread safe and should be
 /// synchronized if needed.
 class ResultHandler implements OutputHandler {
 

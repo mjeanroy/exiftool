@@ -31,19 +31,19 @@ import java.util.List;
 ///   process is started and re-used for next executions.
 ///
 /// Each implementation will define the main logic for reading and
-/// writing metadata (this is the main purpose for the [#execute] method.
+/// writing metadata (this is the main purpose of the [#execute] method).
 ///
-/// Implementation should also define a close method: this method
-/// will be used to stop remaining process and clean previous execution.
+/// Implementations should also define a close method: this method
+/// will be used to stop the remaining process and clean previous execution.
 ///
-/// Calling [#close] method should not prevent instances to be used
-/// for a next execution.
+/// Calling the [#close] method should not prevent instances from being used
+/// for a next execution, whereas calling [#shutdown] should.
 public interface ExecutionStrategy extends AutoCloseable {
 
 	/// Execute exiftool command.
 	///
-	/// @param executor ExifTool withExecutor.
-	/// @param exifTool ExifTool withPath.
+	/// @param executor Executor used to run the command.
+	/// @param exifTool Path to the ExifTool executable.
 	/// @param arguments Command line arguments.
 	/// @param handler Handler to read command output.
 	/// @throws IOException If an error occurred during execution.
@@ -55,7 +55,7 @@ public interface ExecutionStrategy extends AutoCloseable {
 	/// @return `true` if `exiftool` process is currently open, `false` otherwise.
 	boolean isRunning();
 
-	/// Check if this strategy should is supported with this specific version.
+	/// Check if this strategy is supported with this specific version.
 	///
 	/// @param version ExifTool Version.
 	/// @return `true` if this strategy may be used safely with this specific version, `false` otherwise.
@@ -75,7 +75,10 @@ public interface ExecutionStrategy extends AutoCloseable {
 	/// @throws Exception If an error occurred while stopping exiftool client.
 	void close() throws Exception;
 
-	/// Shutdown the strategy.
+	/// Shut down the strategy: close remaining process (if any) and release
+	/// all resources (such as the cleanup scheduler).
+	///
+	/// Once shut down, the strategy must not be used anymore.
 	///
 	/// @throws Exception If an error occurred while stopping exiftool client.
 	void shutdown() throws Exception;

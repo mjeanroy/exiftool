@@ -23,7 +23,7 @@ import java.util.Collection;
 
 import static java.util.Collections.unmodifiableCollection;
 
-/// Error thrown when an error occurs with pool execution.
+/// Error thrown when one or more strategies of a pool fail to close or shut down.
 public class PoolIOException extends IOException {
 
 	/// Original exceptions.

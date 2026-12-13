@@ -23,7 +23,7 @@ import java.io.File;
 ///
 /// A file cannot be read because:
 /// - It does not exist.
-/// - It is corrupted and cannot be read.
+/// - The current process does not have permission to read it.
 public class UnreadableFileException extends AbstractExifException {
 
 	/// Unreadable file.

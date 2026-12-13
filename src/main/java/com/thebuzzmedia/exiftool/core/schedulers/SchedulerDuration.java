@@ -32,6 +32,7 @@ public final class SchedulerDuration {
 	///
 	/// @param delay The delay, in seconds.
 	/// @return The duration.
+	/// @throws IllegalArgumentException If `delay` is less than or equal to zero.
 	public static SchedulerDuration seconds(long delay) {
 		return new SchedulerDuration(delay, TimeUnit.SECONDS);
 	}
@@ -40,15 +41,18 @@ public final class SchedulerDuration {
 	///
 	/// @param delay The delay, in millis.
 	/// @return The duration.
+	/// @throws IllegalArgumentException If `delay` is less than or equal to zero.
 	public static SchedulerDuration millis(long delay) {
 		return new SchedulerDuration(delay, TimeUnit.MILLISECONDS);
 	}
 
-	/// Create new duration in millis.
+	/// Create new duration with the given time unit.
 	///
-	/// @param delay The delay, in millis.
+	/// @param delay The delay, in the given time unit.
 	/// @param timeUnit The time unit.
 	/// @return The duration.
+	/// @throws NullPointerException If `timeUnit` is `null`.
+	/// @throws IllegalArgumentException If `delay` is less than or equal to zero.
 	public static SchedulerDuration duration(long delay, TimeUnit timeUnit) {
 		return new SchedulerDuration(delay, timeUnit);
 	}

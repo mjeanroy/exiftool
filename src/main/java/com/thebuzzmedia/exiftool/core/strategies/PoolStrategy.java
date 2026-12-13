@@ -37,18 +37,18 @@ import static com.thebuzzmedia.exiftool.commons.lang.PreConditions.notEmpty;
 /// Implementation of [ExecutionStrategy] using a pool of
 /// strategies.
 ///
-/// Each time {[#execute(CommandExecutor, String, List, OutputHandler)] method
-/// is called, an internal strategy from the pool is picked and return to the pool once work
-/// is finished.
+/// Each time the [#execute(CommandExecutor, String, List, OutputHandler)] method
+/// is called, an internal strategy from the pool is picked and returned to the pool once work
+/// is finished. If no strategy is available, the caller waits until one is returned to the pool.
 ///
-/// This strategy should be used in a multithreaded environment, when application need to
+/// This strategy should be used in a multithreaded environment, when an application needs to
 /// extract exif data from images in parallel.
 public class PoolStrategy implements ExecutionStrategy {
 
 	/// Class Logger.
 	private static final Logger log = LoggerFactory.getLogger(PoolStrategy.class);
 
-	/// Pool size (i.e number of available slot).
+	/// Pool size (i.e. number of available slots).
 	private final int poolSize;
 
 	/// Pool list.

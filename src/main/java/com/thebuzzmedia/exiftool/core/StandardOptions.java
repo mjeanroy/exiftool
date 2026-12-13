@@ -41,7 +41,7 @@ import static java.util.Collections.unmodifiableList;
 import static java.util.Collections.unmodifiableSet;
 
 /// Support options from exiftool binary. Most options are documented
-/// here: [https://linux.die.net/man/1/exiftool](https://linux.die.net/man/1/exiftool).
+/// here: [https://exiftool.org/exiftool_pod.html](https://exiftool.org/exiftool_pod.html).
 public final class StandardOptions implements ExifToolOptions {
 
 	/// Create builder.
@@ -60,10 +60,10 @@ public final class StandardOptions implements ExifToolOptions {
 	/// Set format for GPS coordinates.
 	///
 	/// Examples:
-	/// - "%d deg %d' %.2f" --> 54 deg 59' 22.80"  (default for reading)
-	/// - "%d %d %.8f" --> 54 59 22.80000000  (default for copying)
-	/// - "%d deg %.4f min" --> 54 deg 59.3800 min
-	/// - "%.6f degrees" --> 54.989667 degrees$
+	/// - `%d deg %d' %.2f"` gives `54 deg 59' 22.80"` (default for reading)
+	/// - `%d %d %.8f` gives `54 59 22.80000000` (default for copying)
+	/// - `%d deg %.4f min` gives `54 deg 59.3800 min`
+	/// - `%.6f degrees` gives `54.989667 degrees`
 	private final String coordFormat;
 
 	/// Set format for date/time values. Consult the "strftime" man page on your system for details
@@ -87,34 +87,33 @@ public final class StandardOptions implements ExifToolOptions {
 	/// Add features from plug-in module.
 	private final List<String> modules;
 
-	/// Set current language for tag descriptions and converted values. LANG is "de", "fr", "ja", etc.
+	/// Set current language for tag descriptions and converted values (e.g. "de", "fr", "ja", etc.).
 	/// Note that tag/group names are always English, independent of the lang setting,
 	/// and translation of warning/error messages has not yet been implemented.
 	private final String lang;
 
-	/// Allow or suppress duplicate tag names to be extracted.
+	/// Allow duplicate tag names to be extracted.
 	private final boolean duplicates;
 
 	/// Extract information from embedded documents in EPS and PDF files, embedded MPF images in JPEG and MPO files,
 	/// streaming metadata in AVCHD videos, and the resource fork of Mac OS files.
 	private final boolean extractEmbedded;
 
-	/// Extract values of unknown tags.
-	/// Add another -u to also extract unknown information from binary data blocks.
-	/// This option applies to tags with numerical tag ID's, and causes tag names like "Exif\_0xc5d9" to be generated for unknown information.
-	/// It has no effect on information types which have human-readable tag ID's (such as XMP), since unknown tags are extracted automatically from these formats.
+	/// Extract values of unknown tags (`-u` flag).
+	/// This option applies to tags with numerical tag IDs, and causes tag names like "Exif\_0xc5d9" to be generated for unknown information.
+	/// It has no effect on information types which have human-readable tag IDs (such as XMP), since unknown tags are extracted automatically from these formats.
 	private final boolean extractUnknown;
 
 	/// Avoid extracting composite tags.
 	private final boolean noCompositeTags;
 
-	/// Whether or not to override original file when writing information to an image. Caution: This option should only
+	/// Whether or not to overwrite original file when writing information to an image. Caution: This option should only
 	/// be used if you already have separate backup copies of your image files.
 	///
-	/// Two mode are available:
-	/// - Renaming a temporary file to replace the original. This deletes the original file and replaces it with the
+	/// Two modes are available:
+	/// - `-overwrite_original`: Renaming a temporary file to replace the original. This deletes the original file and replaces it with the
 	///   edited version in a single operation.
-	/// - Similar to -overwrite\_original except that an extra step is added to allow the original file attributes to be preserved.
+	/// - `-overwrite_original_in_place`: Similar to `-overwrite_original` except that an extra step is added to allow the original file attributes to be preserved.
 	///   For example, on a Mac this causes the original file creation date, ownership, type, creator, label color and icon to be preserved.
 	///   This is implemented by opening the original file in update mode and replacing its data with a copy of a temporary file before
 	///   deleting the temporary. The extra step results in slower performance, so the first mode should be used instead unless necessary.
@@ -134,8 +133,8 @@ public final class StandardOptions implements ExifToolOptions {
 	/// @param modules Add features from plug-in module.
 	/// @param escapeHtml Escape values for HTML.
 	/// @param escapeXml Escape values for XML.
-	/// @param lang Lang.
-	/// @param duplicates Allow or suppress duplicate tag names to be extracted.
+	/// @param lang Language.
+	/// @param duplicates Allow duplicate tag names to be extracted.
 	/// @param extractEmbedded Extract information from embedded documents.
 	/// @param extractUnknown Extract unknown tags.
 	/// @param noCompositeTags Do not extract composite tags.
@@ -373,7 +372,7 @@ public final class StandardOptions implements ExifToolOptions {
 
 	/// Check if writing metadata will overwrite original file **(not in place)**.
 	///
-	/// @return `true` if writing to file will overwrite it, `false otherwise`.
+	/// @return `true` if writing to file will overwrite it, `false` otherwise.
 	/// @see #isOverwriteOriginalInPlace()
 	public boolean isOverwriteOriginal() {
 		return overwriteOriginal == OverwriteMode.COPY;
@@ -381,7 +380,7 @@ public final class StandardOptions implements ExifToolOptions {
 
 	/// Check if writing metadata will overwrite original file **in place**.
 	///
-	/// @return `true` if writing to file will overwrite it in place, `false otherwise`.
+	/// @return `true` if writing to file will overwrite it in place, `false` otherwise.
 	/// @see #isOverwriteOriginal()
 	public boolean isOverwriteOriginalInPlace() {
 		return overwriteOriginal == OverwriteMode.IN_PLACE;
@@ -394,7 +393,7 @@ public final class StandardOptions implements ExifToolOptions {
 		return useArgsFormat;
 	}
 
-	/// Re-Create builder from given options.
+	/// Re-create builder from these options.
 	///
 	/// @return Builder.
 	public Builder toBuilder() {
@@ -543,7 +542,7 @@ public final class StandardOptions implements ExifToolOptions {
 		/// @see StandardOptions#lang
 		private String lang;
 
-		/// Allow or suppress duplicate tag names to be extracted.
+		/// Allow duplicate tag names to be extracted.
 		///
 		/// @see StandardOptions#duplicates
 		private boolean duplicates;
@@ -569,6 +568,8 @@ public final class StandardOptions implements ExifToolOptions {
 		private OverwriteMode overwriteOriginal;
 
 		/// Output information in the form of exiftool arguments.
+		///
+		/// @see StandardOptions#useArgsFormat
 		private boolean useArgsFormat;
 
 		private Builder() {
@@ -727,7 +728,7 @@ public final class StandardOptions implements ExifToolOptions {
 
 		/// Update [#duplicates]
 		///
-		/// @param duplicates [#duplicates]
+		/// @param duplicates New [#duplicates]
 		/// @return The builder.
 		public Builder withDuplicates(boolean duplicates) {
 			this.duplicates = duplicates;
@@ -786,7 +787,7 @@ public final class StandardOptions implements ExifToolOptions {
 
 		/// Overwrite original file in place.
 		///
-		/// Caution: this may cause some performance issues, prefer [#withOverwiteOriginal()] if possible.
+		/// Caution: this may cause some performance issues, prefer [#withOverwriteOriginal()] if possible.
 		///
 		/// @return The builder.
 		/// @deprecated Use [#withOverwriteOriginalInPlace()] instead.
@@ -797,7 +798,7 @@ public final class StandardOptions implements ExifToolOptions {
 
 		/// Overwrite original file in place.
 		///
-		/// Caution: this may cause some performance issues, prefer [#withOverwiteOriginal()] if possible.
+		/// Caution: this may cause some performance issues, prefer [#withOverwriteOriginal()] if possible.
 		///
 		/// @return The builder.
 		public Builder withOverwriteOriginalInPlace() {
@@ -971,7 +972,7 @@ public final class StandardOptions implements ExifToolOptions {
 
 		/// Check if writing metadata will overwrite original file **(not in place)**.
 		///
-		/// @return `true` if writing to file will overwrite it, `false otherwise`.
+		/// @return `true` if writing to file will overwrite it, `false` otherwise.
 		/// @see #isOverwriteOriginalInPlace()
 		public boolean isOverwriteOriginal() {
 			return overwriteOriginal == OverwriteMode.COPY;
@@ -979,7 +980,7 @@ public final class StandardOptions implements ExifToolOptions {
 
 		/// Check if writing metadata will overwrite original file **in place**.
 		///
-		/// @return `true` if writing to file will overwrite it in place, `false otherwise`.
+		/// @return `true` if writing to file will overwrite it in place, `false` otherwise.
 		/// @see #isOverwriteOriginal()
 		public boolean isOverwriteOriginalInPlace() {
 			return overwriteOriginal == OverwriteMode.IN_PLACE;

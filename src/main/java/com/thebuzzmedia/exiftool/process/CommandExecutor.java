@@ -23,7 +23,7 @@ import java.io.IOException;
 public interface CommandExecutor {
 
 	/// Execute command and build the result.
-	/// **NOTE:** Execution is synchronous.
+	/// **NOTE:** Execution is synchronous, and the error stream is merged into the output.
 	///
 	/// @param command Command input.
 	/// @return Result of execution.

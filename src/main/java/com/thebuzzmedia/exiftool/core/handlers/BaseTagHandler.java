@@ -43,10 +43,10 @@ public abstract class BaseTagHandler implements TagHandler {
 	private static final Pattern TAG_VALUE_PATTERN = Pattern.compile(": ");
 
 	/// Map of tags found.
-	/// Each tags will be added one by one during line processing.
+	/// Each tag will be added one by one during line processing.
 	private final Map<Tag, String> tags = new HashMap<>();
 
-	/// Create new [BaseTagHandler]
+	/// Create new [BaseTagHandler].
 	public BaseTagHandler() {
 	}
 
@@ -82,9 +82,10 @@ public abstract class BaseTagHandler implements TagHandler {
 		return true;
 	}
 
-	/// Get a [Tag] for the given exif name.
+	/// Get a [Tag] for the given tag name.
 	///
 	/// @param name the name of the tag
+	/// @return the tag, or `null` if the line should be ignored
 	abstract Tag toTag(String name);
 
 	@Override

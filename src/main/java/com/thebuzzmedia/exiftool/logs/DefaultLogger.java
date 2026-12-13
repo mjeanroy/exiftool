@@ -26,10 +26,11 @@ import static com.thebuzzmedia.exiftool.logs.LogUtils.fromSlf4jStyle;
 ///
 /// This logger will only log to the standard output.
 ///
-/// Log level will be detected using `exiftool.debug` system property.
+/// Log level will be detected using `exiftool.debug` system property: if it is
+/// `true`, all levels are logged, otherwise only info, warn and error messages are.
 /// This system property can be set on startup with:
 /// - `-Dexiftool.debug=true`
-/// - or by calling [System#setProperty(String, String)] before this class is loaded.
+/// - or by calling [System#setProperty(String, String)] before the logger is created.
 ///
 /// Default value is `false`.
 class DefaultLogger implements Logger {

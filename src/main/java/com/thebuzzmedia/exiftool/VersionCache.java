@@ -27,10 +27,11 @@ public interface VersionCache {
 	///
 	/// @param exifTool Path of `exiftool` executable.
 	/// @param executor Executor used to execute `exiftool` command.
-	/// @return Version, `null` if version cannot be parsed.
+	/// @return Version.
+	/// @throws com.thebuzzmedia.exiftool.exceptions.ExifToolNotFoundException If the `exiftool` executable cannot be run.
 	Version load(String exifTool, CommandExecutor executor);
 
-	/// Get current size of cache (a.k.a number of entries).
+	/// Get current size of cache (i.e. number of entries).
 	///
 	/// @return Cache Size.
 	long size();

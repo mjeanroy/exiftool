@@ -40,10 +40,10 @@ import static java.util.Collections.singletonList;
 ///
 /// In order to see the types of values that are returned when
 /// [StandardFormat#HUMAN_READABLE] is used, you can check the
-/// comprehensive [ExifTool Tag Guide](http://www.sno.phy.queensu.ca/~phil/exiftool/TagNames/index.html).
+/// comprehensive [ExifTool Tag Guide](https://exiftool.org/TagNames/index.html).
 ///
 /// This makes sense with some values like Aperture that in
-/// [StandardFormat#NUMERIC] format end up returning as 14-decimal-place,
+/// [StandardFormat#NUMERIC] format end up being returned as 14-decimal-place,
 /// high precision values that are near the intended value (e.g. "2.79999992203711" instead
 /// of just returning "2.8").
 ///
@@ -55,7 +55,7 @@ import static java.util.Collections.singletonList;
 /// @author Mickael Jeanroy
 /// @since 1.1
 public enum StandardFormat implements Format {
-	/// Numeric Output.
+	/// Numeric output (`-n` flag).
 	NUMERIC {
 		@Override
 		public List<String> getArgs() {
@@ -63,7 +63,7 @@ public enum StandardFormat implements Format {
 		}
 	},
 
-	/// Human readable Output.
+	/// Human-readable output.
 	HUMAN_READABLE {
 		@Override
 		public List<String> getArgs() {

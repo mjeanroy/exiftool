@@ -20,8 +20,9 @@ package com.thebuzzmedia.exiftool;
 /// Scheduler interface.
 ///
 /// Each implementation should provide implementation for:
-/// - [#start(Runnable)] method: should schedule task in a specified amount of time.
-/// - [#stop()] method: should cancel future task.
+/// - [#start(Runnable)] method: should schedule task to run after a specified delay.
+/// - [#stop()] method: should cancel pending task.
+/// - [#shutdown()] method: should cancel pending task and release resources.
 ///
 /// Note that this interface does not guarantee that scheduled task will
 /// effectively be executed.
@@ -30,7 +31,7 @@ public interface Scheduler {
 	/// Schedule task.
 	///
 	/// Task should not run immediately, instead it should run
-	/// in a specified amount of time (implementation dependent).
+	/// after a specified delay (implementation dependent).
 	///
 	/// @param runnable Task to run.
 	void start(Runnable runnable);

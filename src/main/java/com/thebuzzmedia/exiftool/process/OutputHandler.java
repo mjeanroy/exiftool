@@ -21,12 +21,13 @@ import com.thebuzzmedia.exiftool.commons.io.StreamVisitor;
 
 /// Handler that should be used to handle command line output.
 ///
-/// Each line is give to the [#readLine(String)] method.
+/// Each line is given to the [#readLine(String)] method.
 /// This method should return:
-/// - `true` if next line should be read. For instance, if current line is `null`, it probably
-///   means that no more output is available. This may let handlers to implement a custom
-///   logic.
+/// - `true` if next line should be read.
 /// - `false` if next line should not be read (end of output).
+///
+/// A `null` line means that the end of the stream has been reached: handlers
+/// should return `false` in that case, otherwise reading will continue.
 public interface OutputHandler extends StreamVisitor {
 
 	/// Read a line from command output.
