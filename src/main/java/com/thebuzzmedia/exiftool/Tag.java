@@ -48,6 +48,12 @@ public interface Tag {
 	/// Used to get the name of the tag (e.g. "Orientation", "ISO", etc.).
 	/// This is the value actually used to invoke the tool.
 	///
+	/// The name may be prefixed by group names (e.g. "EXIF:Orientation") and may contain the `*`
+	/// and `?` wildcards. To be sent to `exiftool`, it must only contain letters, digits, `_`,
+	/// `*`, `?`, `-` and `:` (`-` and `:` not as first or last character), with an optional `#`
+	/// suffix, and must not be the name of an `exiftool` option (such as `if`): otherwise, it is
+	/// rejected with an [IllegalArgumentException].
+	///
 	/// @return Name of the tag.
 	String getName();
 

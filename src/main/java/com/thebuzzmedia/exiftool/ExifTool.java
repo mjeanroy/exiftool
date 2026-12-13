@@ -430,7 +430,7 @@ public class ExifTool implements AutoCloseable {
 	/// @return Map of tags associated with their values.
 	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tags is empty.
+	/// @throws IllegalArgumentException If list of tags is empty, or if a tag name is not valid (see [Tag#getName()]).
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image, Collection<? extends Tag> tags) throws IOException {
 		return getImageMeta(image, StandardFormat.NUMERIC, tags);
@@ -444,7 +444,7 @@ public class ExifTool implements AutoCloseable {
 	/// @return Map of tags associated with their values.
 	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tags is empty.
+	/// @throws IllegalArgumentException If list of tags is empty, or if a tag name is not valid (see [Tag#getName()]).
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image, Format format, Collection<? extends Tag> tags) throws IOException {
 		requireNonNull(format, "Format cannot be null.");
@@ -460,7 +460,7 @@ public class ExifTool implements AutoCloseable {
 	/// @return Map of tags associated with their values.
 	/// @throws IOException If something bad happens during I/O operations.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If list of tags is empty.
+	/// @throws IllegalArgumentException If list of tags is empty, or if a tag name is not valid (see [Tag#getName()]).
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnreadableFileException If image cannot be read.
 	public Map<Tag, String> getImageMeta(File image, ExifToolOptions options, Collection<? extends Tag> tags) throws IOException {
 		requireNonNull(options, "Options cannot be null.");
@@ -521,7 +521,7 @@ public class ExifTool implements AutoCloseable {
 	/// @param tags Tags to write.
 	/// @throws IOException If an error occurs during write operation.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If map of tags is empty.
+	/// @throws IllegalArgumentException If map of tags is empty, or if a tag name is not valid (see [Tag#getName()]).
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnwritableFileException If image cannot be written.
 	public void setImageMeta(File image, Map<? extends Tag, String> tags) throws IOException {
 		setImageMeta(image, StandardFormat.NUMERIC, tags);
@@ -534,7 +534,7 @@ public class ExifTool implements AutoCloseable {
 	/// @param tags Tags to write.
 	/// @throws IOException If an error occurs during write operation.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If map of tags is empty.
+	/// @throws IllegalArgumentException If map of tags is empty, or if a tag name is not valid (see [Tag#getName()]).
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnwritableFileException If image cannot be written.
 	public void setImageMeta(File image, Format format, Map<? extends Tag, String> tags) throws IOException {
 		requireNonNull(format, "Format cannot be null.");
@@ -549,7 +549,7 @@ public class ExifTool implements AutoCloseable {
 	/// @param tags Tags to write.
 	/// @throws IOException If an error occurs during write operation.
 	/// @throws NullPointerException If one parameter is null.
-	/// @throws IllegalArgumentException If map of tags is empty.
+	/// @throws IllegalArgumentException If map of tags is empty, or if a tag name is not valid (see [Tag#getName()]).
 	/// @throws com.thebuzzmedia.exiftool.exceptions.UnwritableFileException If image cannot be written.
 	public void setImageMeta(File image, ExifToolOptions options, Map<? extends Tag, String> tags) throws IOException {
 		requireNonNull(image, "Image cannot be null and must be a valid stream of image data.");
@@ -573,7 +573,7 @@ public class ExifTool implements AutoCloseable {
 	private List<String> toArguments(File image, Collection<? extends Tag> tags, ExifToolOptions options) {
 		List<String> tagArgs = new ArrayList<>(tags.size());
 		for (Tag tag : tags) {
-			tagArgs.add("-" + tag.getName());
+			tagArgs.add("-" + TagNames.checkName(requireNonNull(tag, "Tags cannot contain null")));
 		}
 
 		return toArguments(image, options, tagArgs);
@@ -582,7 +582,8 @@ public class ExifTool implements AutoCloseable {
 	private List<String> toArguments(File image, Map<? extends Tag, String> tags, ExifToolOptions options) {
 		List<String> tagArgs = new ArrayList<>(tags.size());
 		for (Map.Entry<? extends Tag, String> entry : tags.entrySet()) {
-			tagArgs.add("-" + entry.getKey().getName() + "=" + entry.getValue());
+			Tag tag = requireNonNull(entry.getKey(), "Tags cannot contain null");
+			tagArgs.add("-" + TagNames.checkName(tag) + "=" + entry.getValue());
 		}
 
 		return toArguments(image, options, tagArgs);
