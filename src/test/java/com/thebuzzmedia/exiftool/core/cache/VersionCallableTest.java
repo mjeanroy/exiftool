@@ -122,8 +122,8 @@ class VersionCallableTest {
 		Version version = callable.call();
 
 		assertThat(version).isNotNull();
-		assertThat(version.getMajor()).isEqualTo(10);
-		assertThat(version.getMinor()).isEqualTo(16);
+		assertThat(version.getMajor()).isEqualTo(13);
+		assertThat(version.getMinor()).isEqualTo(68);
 		assertThat(version.getPatch()).isEqualTo(0);
 	}
 }

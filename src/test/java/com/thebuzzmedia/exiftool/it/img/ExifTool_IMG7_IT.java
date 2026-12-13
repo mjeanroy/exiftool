@@ -23,8 +23,6 @@ import com.thebuzzmedia.exiftool.core.StandardTag;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.thebuzzmedia.exiftool.tests.TestConstants.IS_WINDOWS;
-
 class ExifTool_IMG7_IT extends AbstractExifToolImgIT {
 
 	@Override
@@ -52,15 +50,15 @@ class ExifTool_IMG7_IT extends AbstractExifToolImgIT {
 				put(StandardTag.GPS_LATITUDE, "32 deg 48' 4.00\" N");
 				put(StandardTag.FNUMBER, "2.4");
 
-				// Weird, but there is specific results for windows / unix
-				put(StandardTag.FOCAL_LENGTH, IS_WINDOWS ? "0.0 mm" : "inf mm");
+				// Raw value is 100/0, so ExifTool prints infinity
+				put(StandardTag.FOCAL_LENGTH, "Inf mm");
 
 				put(StandardTag.GPS_LONGITUDE, "117 deg 13' 33.00\" W");
 				put(StandardTag.APERTURE, "1.1");
 				put(StandardTag.MODEL, "Pre");
 				put(StandardTag.GPS_LONGITUDE_REF, "West");
 				put(StandardTag.FLASH, "Auto, Did not fire");
-				put(StandardTag.FILE_SIZE, "1017 kB");
+				put(StandardTag.FILE_SIZE, "1042 kB");
 				put(StandardTag.MEGA_PIXELS, "3.1");
 			}
 		};

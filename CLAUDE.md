@@ -21,7 +21,7 @@ Use the Maven wrapper (`./mvnw`).
 Notes:
 - Surefire is set up so that `*IT.java` classes are excluded from the `test` phase. A second surefire execution runs them in the `integration-test` phase. There is no failsafe plugin.
 - The source targets **Java 8** (`java.version=1.8`), and CI runs the tests on JDK 8, 11, 17, 21, 25 and 27. But the Javadoc is written as **Markdown doc comments (`///`)**, so CI builds and runs Javadoc with JDK 25. Keep the code Java 8 compatible: no `var`, records, `List.of`, etc. Write new docs in the same `///` Markdown style.
-- Integration tests run a real ExifTool 10.16 that is bundled under `src/test/resources/exiftool-10_16/{unix,windows}`. `TestConstants.EXIF_TOOL` picks the right binary for the OS, so you don't need ExifTool installed. The unix build is a Perl script, so `perl` must be on the PATH.
+- Integration tests run a real ExifTool 13.68 that is bundled under `src/test/resources/exiftool-13_68/{unix,windows}`. `TestConstants.EXIF_TOOL` picks the right binary for the OS, so you don't need ExifTool installed. The unix build is a Perl script, so `perl` must be on the PATH.
 - Every source file starts with the Apache 2 license header (copyright "The Buzz Media, LLC" plus "Mickael Jeanroy"). Copy it from an existing file.
 - Releases are done with the `Release` GitHub workflow (`maven-release-plugin` with the `-Prelease` profile, publishing to Maven Central). Don't release locally. The `[maven-release-plugin] ...` commits come from that workflow; never write them by hand.
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `chore(ci):`, `chore(docs):`, `build(deps):`, ...

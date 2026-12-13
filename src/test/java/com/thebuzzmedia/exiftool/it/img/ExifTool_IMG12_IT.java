@@ -59,10 +59,10 @@ class ExifTool_IMG12_IT extends AbstractExifToolImgIT {
 				put(StandardTag.DATE_TIME_ORIGINAL, "2020:05:31 16:00:22");
 				put(StandardTag.ROTATION, "Horizontal (normal)");
 				put(StandardTag.EXIF_VERSION, "0230");
-				put(StandardTag.LENS_ID, "LUMIX G VARIO 12-32mm F3.5-5.6");
+				put(StandardTag.LENS_ID, "Lumix G Vario 12-32mm F3.5-5.6 Asph. Mega OIS");
 				put(StandardTag.SUB_SEC_TIME_ORIGINAL, "189");
 				put(StandardTag.FILE_TYPE, "JPEG");
-				put(StandardTag.FILE_SIZE, "47 kB");
+				put(StandardTag.FILE_SIZE, "48 kB");
 				put(StandardTag.MIME_TYPE, "image/jpeg");
 				put(StandardTag.CREATE_DATE, "2020:05:31 16:00:22");
 				put(StandardTag.FOCUS_MODE, "Auto");

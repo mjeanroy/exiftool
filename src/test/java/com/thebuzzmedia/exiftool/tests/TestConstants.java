@@ -35,7 +35,7 @@ public final class TestConstants {
 	static {
 		final String osName = System.getProperty("os.name").toLowerCase();
 		final boolean isWindows = osName.contains("windows");
-		final String relativePath = "/exiftool-10_16/" + (isWindows ? "windows/exiftool.exe" : "unix/exiftool");
+		final String relativePath = "/exiftool-13_68/" + (isWindows ? "windows/exiftool.exe" : "unix/exiftool");
 
 		final File file = new File(AbstractExifToolImgIT.class.getResource(relativePath).getFile());
 		file.setExecutable(true);
