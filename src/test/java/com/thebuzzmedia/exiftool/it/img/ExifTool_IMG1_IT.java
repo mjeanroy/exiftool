@@ -49,12 +49,12 @@ class ExifTool_IMG1_IT extends AbstractExifToolImgIT {
 				put(StandardTag.RATING, "4");
 				put(StandardTag.LENS_MODEL, "EF16-35mm f/2.8L II USM");
 				put(StandardTag.FILE_TYPE, "JPEG");
-				put(StandardTag.FILE_SIZE, "4.7 MB");
+				put(StandardTag.FILE_SIZE, "4.9 MB");
 				put(StandardTag.CREATOR, "Test Author");
 				put(StandardTag.Y_RESOLUTION, "72");
 				put(StandardTag.SUB_SEC_TIME_ORIGINAL, "14");
 				put(StandardTag.ORIENTATION, "Horizontal (normal)");
-				put(StandardTag.LENS_ID, "Canon EF 16-35mm f/2.8L II");
+				put(StandardTag.LENS_ID, "Canon EF 16-35mm f/2.8L II USM");
 				put(StandardTag.MAKE, "Canon");
 				put(StandardTag.MODEL, "Canon EOS 60D");
 				put(StandardTag.IMAGE_WIDTH, "5184");
