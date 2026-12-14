@@ -11,8 +11,8 @@ import java.util.Map;
 
 public class ExifParser {
 	public static Map<Tag, String> parse(File image) throws Exception {
-		// ExifTool path must be defined as a system property (`exiftool.path`),
-		// but path can be set using `withPath` method.
+		// By default, the `exiftool` executable is looked up on the PATH: use the
+		// `exiftool.path` system property, or the `withPath` method, to change it.
 		try (ExifTool exifTool = new ExifToolBuilder().build()) {
 			return exifTool.getImageMeta(image, Arrays.asList(
 					StandardTag.ISO,

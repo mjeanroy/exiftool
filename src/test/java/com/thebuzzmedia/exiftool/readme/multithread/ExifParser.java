@@ -16,21 +16,18 @@ public class ExifParser {
 	private static final ExifTool exifTool = detect();
 
 	private static ExifTool detect() {
+		// A pool of up to 10 exiftool processes, each running in stay_open mode.
 		return new ExifToolBuilder()
-				.withPoolSize(10)  // Allow 10 process
-				.enableStayOpen()
+				.withPoolSize(10)
 				.build();
 	}
 
 	public static Map<Tag, String> parse(File image) throws Exception {
-		try (ExifTool exifTool = new ExifToolBuilder().build()) {
-			return exifTool.getImageMeta(image, Arrays.asList(
-					StandardTag.ISO,
-					StandardTag.X_RESOLUTION,
-					StandardTag.Y_RESOLUTION
-			));
-
-		}
+		return exifTool.getImageMeta(image, Arrays.asList(
+				StandardTag.ISO,
+				StandardTag.X_RESOLUTION,
+				StandardTag.Y_RESOLUTION
+		));
 	}
 
 	private static Map<Tag, String> parse(String image) throws Exception {
